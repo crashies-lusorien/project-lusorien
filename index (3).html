@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LUSORIEN</title>
+<style>
+:root{
+  --bg:#0b0a0d;--bg2:#100e13;--surf:#15131a;--surf2:#1c1922;--line:#2a2531;--txt:#ece8f1;--mut:#8f879c;
+  --bur:#a3264f;--bur2:#c23a68;--vio:#7b5bd8;--lav:#b9a9ea;--ok:#4fb88a;--warn:#e0a24a;--bad:#e0566b;
+  --r:14px;--shadow:0 8px 30px rgba(0,0,0,.35);
+}
+[data-theme=light]{
+  --bg:#f5f3f7;--bg2:#ece9f0;--surf:#ffffff;--surf2:#f1eef5;--line:#ddd7e5;--txt:#1d1923;--mut:#6c6479;
+  --bur:#9c1f48;--bur2:#b8325f;--vio:#6a49c7;--lav:#5b43a8;--shadow:0 8px 24px rgba(60,40,90,.12);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--txt);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--lav)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+
+#app{display:grid;grid-template-columns:var(--sw,232px) 1fr;grid-template-rows:56px 1fr;height:100%;transition:grid-template-columns .2s}
+#app.collapsed{--sw:68px}
+#side{grid-row:1/3;background:var(--bg2);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;gap:4px;overflow:hidden;z-index:30}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;font-weight:700;letter-spacing:.18em;font-size:13px}
+.logo{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--bur),var(--vio));display:grid;place-items:center;color:#fff;font-weight:800;letter-spacing:0;flex:none}
+.nav{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;color:var(--mut);text-decoration:none;white-space:nowrap;transition:.15s}
+.nav:hover{background:var(--surf);color:var(--txt)}
+.nav.on{background:linear-gradient(90deg,rgba(163,38,79,.28),rgba(123,91,216,.12));color:var(--txt);box-shadow:inset 2px 0 0 var(--bur2)}
+.nav svg{width:18px;height:18px;flex:none}
+.collapsed .nav span,.collapsed .brand span{display:none}
+.sp{flex:1}
+#top{display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--bg);min-width:0}
+#main{overflow:auto;padding:22px 26px 60px;min-width:0}
+.srch{flex:1;max-width:460px;display:flex;align-items:center;gap:10px;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:7px 12px;color:var(--mut);text-align:left}
+.srch:hover{border-color:var(--vio)}
+.srch{min-width:0}.srch span:not(.kbd){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kbd{margin-left:auto;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--mut)}
+.ibtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surf);display:grid;place-items:center;position:relative;color:var(--mut)}
+.ibtn:hover{color:var(--txt);border-color:var(--vio)}
+.ibtn svg{width:17px;height:17px}
+.dot{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--bur2)}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--bur),var(--vio));display:grid;place-items:center;font-weight:700;color:#fff;border:0}
+#burger{display:none}
+
+h1{font-size:22px;margin:0;font-weight:650;letter-spacing:-.01em}
+.ph{display:flex;align-items:flex-end;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.ph p{margin:2px 0 0;color:var(--mut)}
+.ph .sp{flex:1}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h3{margin:0 0 10px;font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.09em;display:flex;align-items:center;gap:8px}
+.card h3 .sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--surf2);border-radius:10px;padding:7px 13px;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--vio)}
+.btn.pri{background:linear-gradient(135deg,var(--bur),var(--bur2));border-color:transparent;color:#fff}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+.btn.sm{padding:3px 9px;font-size:12px;border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.s1{grid-column:span 1}.s2{grid-column:span 2}.s3{grid-column:span 3}
+.big{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.mut{color:var(--mut)}.small{font-size:12px}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--mut)}
+.empty b{display:block;color:var(--txt);margin-bottom:3px}
+.empty .btn{margin-top:10px}
+.list{display:flex;flex-direction:column;gap:2px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px}
+.row:hover{background:var(--surf2)}
+.row .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.pill.hi{color:var(--bad);border-color:var(--bad)}.pill.md{color:var(--warn);border-color:var(--warn)}.pill.ok{color:var(--ok);border-color:var(--ok)}.pill.vi{color:var(--lav);border-color:var(--vio)}
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{padding:8px 14px;border:0;background:none;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap}
+.tab.on{color:var(--txt);border-color:var(--bur2)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto}
+.edit .card{outline:1px dashed var(--vio);outline-offset:-1px}
+.wtools{display:none;gap:4px}
+.edit .wtools{display:flex}
+.chart{width:100%;height:150px;display:block}
+.bar-lab{font-size:10px;fill:var(--mut)}
+
+/* modal / forms */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:100;padding:16px;animation:fi .15s}
+@keyframes fi{from{opacity:0}}
+.modal{background:var(--surf);border:1px solid var(--line);border-radius:16px;width:min(520px,100%);max-height:90vh;overflow:auto;padding:20px;box-shadow:var(--shadow)}
+.modal h2{margin:0 0 14px;font-size:17px}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.f label{font-size:12px;color:var(--mut)}
+.f input,.f select,.f textarea{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--vio)}
+.f textarea{min-height:80px;resize:vertical}
+.f textarea.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;min-height:160px;tab-size:2}
+.err{color:var(--bad);font-size:12px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+
+/* palette */
+#pal{align-items:start;padding-top:12vh}
+.pbox{background:var(--surf);border:1px solid var(--line);border-radius:16px;width:min(620px,100%);box-shadow:var(--shadow);overflow:hidden}
+.pbox input{width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:15px 18px;font-size:15px;outline:none}
+.pres{max-height:50vh;overflow:auto;padding:6px}
+.pg{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;padding:8px 10px 3px}
+.pi{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;cursor:pointer}
+.pi.sel{background:linear-gradient(90deg,rgba(163,38,79,.3),rgba(123,91,216,.15))}
+.pi .h{margin-left:auto;font-size:11px;color:var(--mut)}
+
+/* popover */
+.pop{position:absolute;top:50px;right:60px;width:320px;max-height:60vh;overflow:auto;background:var(--surf);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:8px;z-index:60}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:200;align-items:center}
+.tst{background:var(--surf2);border:1px solid var(--vio);border-radius:10px;padding:8px 14px;box-shadow:var(--shadow);animation:fi .2s}
+#scrim{display:none}
+
+.bar{height:8px;border-radius:8px;background:var(--surf2);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--bur),var(--vio))}
+.gin{width:64px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 4px}
+.gin:focus{outline:none;border-color:var(--bur2)}.sim .gin:focus{border-color:var(--vio)}.gin.bad{border-color:var(--bad)}.gin.chg{border-color:var(--vio);background:rgba(123,91,216,.15)}
+.simbanner{border:1px dashed var(--vio);background:rgba(123,91,216,.1);color:var(--lav);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.pill.bad{color:var(--bad);border-color:var(--bad)}.note{font-size:12px;color:var(--mut);margin-top:8px}
+.inl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.inl .f{margin:0}
+@media (max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.s3{grid-column:span 2}}
+@media (max-width:760px){
+  #app{grid-template-columns:1fr}
+  #side{position:fixed;inset:0 auto 0 0;width:250px;transform:translateX(-100%);transition:.2s}
+  #app.drawer #side{transform:none}
+  #app.drawer #scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:25}
+  #app.collapsed .nav span,#app.collapsed .brand span{display:inline}
+  #burger{display:grid}#top .sp{display:none}.srch{max-width:none}
+  .grid{grid-template-columns:1fr}.s2,.s3{grid-column:span 1}
+  #main{padding:16px 14px 80px}
+  .srch .kbd{display:none}
+  #bnav{display:flex}
+  .pop{right:10px;left:10px;width:auto}
+}
+#bnav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--line);z-index:20;justify-content:space-around;padding:6px 0 8px}
+#bnav a{display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--mut);text-decoration:none;gap:2px;padding:2px 8px}
+#bnav a.on{color:var(--txt)}
+#bnav svg{width:20px;height:20px}
+
+/* ===== visual polish ===== */
+body{background:radial-gradient(900px 500px at 8% -8%,rgba(163,38,79,.16),transparent 60%),radial-gradient(800px 520px at 100% 0%,rgba(123,91,216,.14),transparent 60%),var(--bg);background-attachment:fixed}
+[data-theme=light] body{background:radial-gradient(900px 500px at 8% -8%,rgba(163,38,79,.07),transparent 60%),radial-gradient(800px 520px at 100% 0%,rgba(123,91,216,.08),transparent 60%),var(--bg)}
+#top{background:rgba(11,10,13,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+[data-theme=light] #top{background:rgba(245,243,247,.8)}
+#side{background:linear-gradient(180deg,var(--bg2),var(--bg))}
+.logo{box-shadow:0 0 18px rgba(163,38,79,.55),inset 0 1px 0 rgba(255,255,255,.25)}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 40%),var(--surf);transition:border-color .2s,transform .2s,box-shadow .2s;position:relative}
+[data-theme=light] .card{background:var(--surf)}
+.grid>.card:hover{border-color:rgba(123,91,216,.45);box-shadow:0 10px 30px -12px rgba(123,91,216,.35)}
+.card h3{letter-spacing:.11em;font-size:11px}
+.big{font-variant-numeric:tabular-nums;background:linear-gradient(135deg,var(--txt) 30%,var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+#main>*{animation:rise .35s ease both}
+#main .grid>*{animation:rise .4s ease both}
+#main .grid>*:nth-child(2){animation-delay:.04s}#main .grid>*:nth-child(3){animation-delay:.08s}#main .grid>*:nth-child(4){animation-delay:.12s}#main .grid>*:nth-child(n+5){animation-delay:.16s}
+.btn.pri{box-shadow:0 6px 18px -6px rgba(163,38,79,.7)}
+.btn:focus-visible,.nav:focus-visible,.tab:focus-visible,.ibtn:focus-visible{outline:2px solid var(--vio);outline-offset:2px}
+.tab.on{background:linear-gradient(180deg,transparent,rgba(163,38,79,.12))}
+.hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.hero h1{font-size:26px}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--surf);border-radius:99px;padding:3px 11px;font-size:12px;color:var(--mut)}
+.chip.on{border-color:var(--vio);color:var(--txt);background:rgba(123,91,216,.15)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;background:none;padding:6px 12px;color:var(--mut)}.seg button.on{background:rgba(123,91,216,.22);color:var(--txt)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:8px}.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.hb{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px}.hb .l{width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb .b{flex:1;height:8px;background:var(--surf2);border-radius:8px;overflow:hidden}.hb .b i{display:block;height:100%;background:linear-gradient(90deg,var(--bur),var(--vio));border-radius:8px}.hb .v{width:38px;text-align:right;color:var(--mut);font-size:12px}
+.fcw{perspective:1200px;max-width:560px;margin:0 auto}
+.fci{position:relative;height:280px;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.2,1);cursor:pointer}
+.fci.flip{transform:rotateY(180deg)}
+.fcf{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;font-size:20px;line-height:1.4;background:linear-gradient(145deg,var(--surf2),var(--surf));box-shadow:var(--shadow);overflow:auto}
+.fcf.back{transform:rotateY(180deg);background:linear-gradient(145deg,rgba(163,38,79,.22),var(--surf))}
+.fcf small{position:absolute;top:12px;left:16px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.rate{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:11px;border:1px solid var(--line);background:var(--surf2)}.opt:hover{border-color:var(--vio)}.opt.ok{border-color:var(--ok);background:rgba(79,184,138,.14)}.opt.no{border-color:var(--bad);background:rgba(224,86,107,.14)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.cols2{grid-template-columns:1fr}.fci{height:240px}}
+
+.ce{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.ce .gut{overflow:hidden;border-right:1px solid var(--line);color:var(--mut);user-select:none;text-align:right;background:var(--bg2);flex:none}
+.ce .gut div{padding:10px 9px;white-space:pre}
+.ce .cw{position:relative;flex:1;min-width:0}
+.ce pre{margin:0;padding:10px;font:inherit;white-space:pre;overflow:auto;tab-size:2;min-height:100%}
+.ce .cw pre{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.ce textarea{position:relative;display:block;width:100%;margin:0;padding:10px;font:inherit;white-space:pre;overflow:auto;tab-size:2;border:0;outline:0;background:none;color:transparent;caret-color:var(--txt);resize:none}
+.tk-k{color:#c4a8ff}.tk-s{color:#7fd6a8}.tk-n{color:#f0b66b}.tk-c{color:#7d7589;font-style:italic}.tk-f{color:#78b8f0}.tk-t{color:#ee7e9f}
+[data-theme=light] .tk-k{color:#6a49c7}[data-theme=light] .tk-s{color:#1f8a5b}[data-theme=light] .tk-n{color:#b46a0b}[data-theme=light] .tk-f{color:#1d6db3}[data-theme=light] .tk-t{color:#b8325f}
+.mod-lg{width:min(860px,100%)!important}
+
+#aifab{position:fixed;right:22px;bottom:22px;width:50px;height:50px;border-radius:16px;border:0;background:linear-gradient(135deg,var(--bur),var(--vio));color:#fff;display:grid;place-items:center;box-shadow:0 10px 30px -6px rgba(123,91,216,.7);z-index:40;transition:transform .15s}
+#aifab:hover{transform:translateY(-2px) scale(1.04)}#aifab svg{width:22px;height:22px}
+@media (max-width:760px){#aifab{bottom:78px;right:14px}#aiwrap{grid-template-columns:1fr!important}}
+@media (max-width:760px){#gmain{flex-direction:column}#gmain #gp{width:auto!important;border-left:0!important;border-top:1px solid var(--line);max-height:38%}#gc{min-height:260px}.gwrap{height:calc(100vh - 150px)!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side"></aside>
+  <header id="top"></header>
+  <main id="main"></main>
+  <div id="scrim"></div>
+</div>
+<nav id="bnav"></nav>
+<div id="toast"></div>
+<script>
+"use strict";
+/* ============================================================
+   LUSORIEN — single-file build. Phase 2: foundation.
+   Layers: util → icons → db (data service) → registry →
+   services (activity, notifications, search) → ui kit →
+   shell (layout, router, palette) → features → modules.
+   ============================================================ */
+
+/* ---------- util ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const now=()=>new Date().toISOString();
+const dkey=d=>{d=d instanceof Date?d:new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const today=()=>dkey(new Date());
+const addDays=(d,n)=>{const x=new Date(d+'T00:00');x.setDate(x.getDate()+n);return dkey(x)};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmtDate=d=>d?new Date(d.length===10?d+'T00:00':d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
+const daysUntil=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5);
+const ago=iso=>{const m=(Date.now()-new Date(iso))/6e4;if(m<1)return'just now';if(m<60)return Math.floor(m)+'m ago';if(m<1440)return Math.floor(m/60)+'h ago';return Math.floor(m/1440)+'d ago'};
+const toast=(m)=>{const t=document.createElement('div');t.className='tst';t.textContent=m;$('#toast').append(t);setTimeout(()=>t.remove(),2600)};
+
+/* ---------- icons ---------- */
+const IC={
+ home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ grade:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+ recall:'<rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h14v14"/>',
+ vault:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ code:'<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',
+ graph:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7l8 1M7 8l4 8M17 10l-4 6"/>',
+ ai:'<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/>',
+ set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+ bell:'<path d="M6 9a6 6 0 0 1 12 0c0 6 3 7 3 7H3s3-1 3-7M10 20a2 2 0 0 0 4 0"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>',
+ menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+};
+const ico=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]||''}</svg>`;
+
+/* ============================================================
+   DATA SERVICE — one generic, typed-by-schema CRUD layer.
+   Modules never touch storage directly. Persistence: localStorage.
+   (Files will move to IndexedDB in the ClassVault phase.)
+   ============================================================ */
+const KEY='lusorien.v1';
+const COLS=['subjects','gradeRecords','simulations','studySets','flashcards','quizSessions','assignments','documents','folders','snippets','projects','codeNotes','aiConversations','aiMessages','notifications','activity','relations'];
+const DB={
+  d:null,subs:new Set(),
+  load(){
+    try{this.d=JSON.parse(localStorage.getItem(KEY))}catch(e){this.d=null}
+    if(!this.d||typeof this.d!=='object')this.d={};
+    for(const c of COLS)if(!Array.isArray(this.d[c]))this.d[c]=[];
+    for(const g of this.d.gradeRecords)if(/^Q\d$/.test(g.period))g.period='T'+g.period[1];
+    this.d.profile=this.d.profile||{name:'',school:'',grade:''};
+    this.d.settings=this.d.settings||{theme:'dark',collapsed:false,dash:null,ai:{key:'',provider:'anthropic',model:'',allow:{gradelab:true,recallforge:true,classvault:true,codecrate:true}}};
+  },
+  save(){
+    try{localStorage.setItem(KEY,JSON.stringify(this.d))}
+    catch(e){toast('Could not save: browser storage is full or blocked.');console.error(e)}
+  },
+  emit(){for(const f of this.subs)try{f()}catch(e){console.error(e)}},
+  on(f){this.subs.add(f);return()=>this.subs.delete(f)},
+  list(c){return this.d[c]},
+  get(c,id){return this.d[c].find(x=>x.id===id)||null},
+  add(c,o,quiet){
+    const r={...o,id:uid(),createdAt:now(),updatedAt:now()};
+    this.d[c].push(r);this.save();
+    if(!quiet)Activity.log('created',c,r);
+    this.emit();return r;
+  },
+  update(c,id,patch){
+    const r=this.get(c,id);if(!r)return null;
+    Object.assign(r,patch,{updatedAt:now()});this.save();
+    Activity.log('updated',c,r);this.emit();return r;
+  },
+  quiet(c,id,patch){const r=this.get(c,id);if(r){Object.assign(r,patch);this.save()}return r},
+  remove(c,id){
+    const r=this.get(c,id);if(!r)return;
+    this.d[c]=this.d[c].filter(x=>x.id!==id);
+    // keep references clean: drop relations pointing to it, clear refs in other records
+    this.d.relations=this.d.relations.filter(x=>x.fromId!==id&&x.toId!==id);
+    for(const ent of Object.values(REG.entities))for(const f of ent.fields)
+      if(f.type==='ref'&&f.to===c)for(const o of this.d[ent.col])if(o[f.key]===id)o[f.key]='';
+    this.save();Activity.log('deleted',c,r);this.emit();
+  },
+  setting(k,v){this.d.settings[k]=v;this.save();this.emit()},
+  exportJSON(){return JSON.stringify({app:'lusorien',version:1,exportedAt:now(),data:this.d},null,2)},
+  importJSON(txt){
+    const j=JSON.parse(txt);
+    if(!j||j.app!=='lusorien'||typeof j.data!=='object')throw new Error('This is not a LUSORIEN backup file.');
+    this.d=j.data;this.load2();
+  },
+  load2(){localStorage.setItem(KEY,JSON.stringify(this.d));this.load();this.emit()},
+  reset(){localStorage.removeItem(KEY);this.load();this.emit()},
+};
+
+/* ---------- file store (IndexedDB) : blobs live here, metadata lives in DB.documents ---------- */
+const FS={
+  db:null,
+  open(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open('lusorien-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
+  async tx(mode,fn){const d=await this.open();return new Promise((ok,no)=>{const t=d.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})},
+  put(id,blob){return this.tx('readwrite',s=>s.put(blob,id))},
+  get(id){return this.tx('readonly',s=>s.get(id))},
+  del(id){return this.tx('readwrite',s=>s.delete(id))},
+};
+
+/* ============================================================
+   MODULE REGISTRY — the extension point.
+   A module declares: nav, page renderer, entities (schemas),
+   search provider, analytics metrics, dashboard widgets,
+   graph relations. Core features read only from here.
+   ============================================================ */
+const REG={
+  modules:[],entities:{},widgets:{},
+  register(m){
+    this.modules.push(m);
+    for(const e of m.entities||[]){e.module=m.id;this.entities[e.col]=e}
+    for(const w of m.widgets||[]){w.module=m.id;this.widgets[w.id]=w}
+  },
+  mod(id){return this.modules.find(m=>m.id===id)},
+};
+
+/* ---------- services built on the registry ---------- */
+const Activity={
+  log(verb,col,r){
+    if(col==='activity'||col==='notifications')return;
+    const e=REG.entities[col];if(!e)return;
+    DB.d.activity.push({id:uid(),verb,col,refId:r.id,label:e.title(r)||e.label,at:now()});
+    if(DB.d.activity.length>2000)DB.d.activity.splice(0,DB.d.activity.length-2000);
+    DB.save();
+  },
+};
+const Notify={
+  add(key,text,link){
+    if(DB.d.notifications.some(n=>n.key===key))return;
+    DB.d.notifications.unshift({id:uid(),key,text,link:link||'',read:false,at:now()});
+    DB.save();
+  },
+  scan(){ // deadline reminders derived from real assignments
+    for(const a of DB.list('assignments')){
+      if(!a.deadline||a.status==='completed')continue;
+      const d=daysUntil(a.deadline);
+      if(d<0)this.add('over:'+a.id,`"${a.title}" is overdue (${fmtDate(a.deadline)})`,'#/classvault');
+      else if(d<=2)this.add('soon:'+a.id+':'+a.deadline,`"${a.title}" is due ${d===0?'today':d===1?'tomorrow':'in 2 days'}`,'#/classvault');
+    }
+    DB.emit();
+  },
+  unread(){return DB.list('notifications').filter(n=>!n.read).length},
+};
+const Search={
+  run(q,limit=30){
+    q=q.trim().toLowerCase();if(!q)return[];
+    const out=[];
+    for(const m of REG.modules)for(const e of m.entities||[]){
+      for(const r of DB.list(e.col)){
+        const hay=e.fields.filter(f=>f.type!=='ref'&&f.type!=='date').map(f=>String(r[f.key]??'')).join(' ').toLowerCase();
+        if(hay.includes(q)){
+          const t=(e.title(r)||'').toLowerCase();
+          out.push({score:t.startsWith(q)?0:t.includes(q)?1:2,entity:e,rec:r,mod:m});
+        }
+      }
+    }
+    return out.sort((a,b)=>a.score-b.score).slice(0,limit);
+  },
+};
+
+/* ============================================================
+   UI KIT
+   ============================================================ */
+function modal(html,onMount){
+  const o=document.createElement('div');o.className='ov';
+  o.innerHTML=`<div class="modal ${html.includes('class="ce"')?'mod-lg':''}">${html}</div>`;
+  const close=()=>{o.remove();document.removeEventListener('keydown',k)};
+  const k=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
+  document.addEventListener('keydown',k);
+  o.addEventListener('mousedown',e=>{if(e.target===o)close()});
+  document.body.append(o);onMount&&onMount(o.firstChild,close);
+  return close;
+}
+function confirmBox(msg,onYes,yes='Delete'){
+  modal(`<h2>Are you sure?</h2><p class="mut">${esc(msg)}</p><div class="acts"><button class="btn" data-x>Cancel</button><button class="btn pri" data-y>${esc(yes)}</button></div>`,(m,close)=>{
+    $('[data-x]',m).onclick=close;$('[data-y]',m).onclick=()=>{close();onYes()};$('[data-x]',m).focus();
+  });
+}
+const empty=(title,text,btn)=>`<div class="empty"><b>${esc(title)}</b>${esc(text)}${btn?`<div>${btn}</div>`:''}</div>`;
+
+/* schema-driven form: fields = [{key,label,type,req,options,to}] */
+function entityForm(ent,rec,after){
+  const isNew=!rec;
+  const fieldHtml=ent.fields.map(f=>{
+    const v=rec?rec[f.key]??'':(f.def??'');
+    const id='fld_'+f.key;let inp='';
+    if(f.type==='textarea'||f.type==='code')inp=`<textarea id="${id}" class="${f.type==='code'?'code':''}" spellcheck="false">${esc(v)}</textarea>`;
+    else if(f.type==='select')inp=`<select id="${id}">${f.options.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+    else if(f.type==='ref'){
+      const opts=DB.list(f.to).map(r=>`<option value="${r.id}" ${r.id===v?'selected':''}>${esc(REG.entities[f.to].title(r))}</option>`).join('');
+      inp=`<select id="${id}"><option value="">— none —</option>${opts}</select>`;
+    }
+    else inp=`<input id="${id}" type="${f.type==='number'?'number':f.type==='date'?'date':'text'}" ${f.step?`step="${f.step}"`:''} ${f.min!=null?`min="${f.min}"`:''} ${f.max!=null?`max="${f.max}"`:''} value="${esc(v)}">`;
+    return `<div class="f"><label for="${id}">${esc(f.label)}${f.req?' *':''}</label>${inp}</div>`;
+  }).join('');
+  modal(`<h2>${isNew?'New':'Edit'} ${esc(ent.label.toLowerCase())}</h2><form>${fieldHtml}<div class="err" id="ferr"></div><div class="acts"><button type="button" class="btn" data-x>Cancel</button><button class="btn pri">${isNew?'Create':'Save'}</button></div></form>`,(m,close)=>{
+    $('[data-x]',m).onclick=close;
+    const first=m.querySelector('input,select,textarea');first&&first.focus();
+    m.querySelector('form').onsubmit=e=>{
+      e.preventDefault();const o={};
+      for(const f of ent.fields){
+        let v=$('#fld_'+f.key,m).value;
+        if(f.type==='number'){
+          if(v!==''){v=Number(v);if(!isFinite(v)){$('#ferr',m).textContent=f.label+' must be a number.';return}
+            if(f.min!=null&&v<f.min||f.max!=null&&v>f.max){$('#ferr',m).textContent=`${f.label} must be between ${f.min} and ${f.max}.`;return}}
+        }else v=v.trim();
+        if(f.req&&(v===''||v==null)){$('#ferr',m).textContent=f.label+' is required.';return}
+        o[f.key]=v;
+      }
+      if(ent.validate){const er=ent.validate(o);if(er){$('#ferr',m).textContent=er;return}}
+      const saved=isNew?DB.add(ent.col,{...(ent.defaults||{}),...o}):DB.update(ent.col,rec.id,o);
+      close();toast(isNew?ent.label+' created':ent.label+' saved');after&&after(saved);
+    };
+  });
+}
+const del=(ent,rec)=>confirmBox(`Delete this ${ent.label.toLowerCase()}${ent.title(rec)?` "${ent.title(rec)}"`:''}? This cannot be undone.`,()=>{DB.remove(ent.col,rec.id);toast(ent.label+' deleted')});
+
+/* generic entity table (modules get full CRUD for free) */
+function entityTable(ent,{filter}={}){
+  const rows=DB.list(ent.col).filter(filter||(()=>true));
+  const cols=ent.fields.filter(f=>!['textarea','code'].includes(f.type)).slice(0,ent.cols||4);
+  const cell=(r,f)=>{
+    const v=r[f.key];
+    if(f.type==='ref')return v&&DB.get(f.to,v)?esc(REG.entities[f.to].title(DB.get(f.to,v))):'<span class="mut">—</span>';
+    if(f.type==='date')return v?fmtDate(v):'<span class="mut">—</span>';
+    if(f.key==='wWW'||f.key==='wPT'||f.key==='wQA')return v===''||v==null?'—':v+'%';
+    if(f.key==='priority')return `<span class="pill ${v==='High'?'hi':v==='Medium'?'md':''}">${esc(v)}</span>`;
+    if(f.key==='status')return `<span class="pill ${v==='completed'||v==='Completed'?'ok':v==='ongoing'||v==='Active'?'vi':''}">${esc(v)}</span>`;
+    return v===''||v==null?'<span class="mut">—</span>':esc(v);
+  };
+  const head=`<div class="ph" style="margin-bottom:10px"><div><b>${esc(ent.plural)}</b> <span class="mut small">${rows.length}</span></div><div class="sp"></div><button class="btn pri sm" data-new="${ent.col}">${ico('plus').replace('<svg','<svg width="14" height="14"')} New ${esc(ent.label.toLowerCase())}</button></div>`;
+  if(!rows.length)return head+empty(ent.emptyTitle||`No ${ent.plural.toLowerCase()} yet`,ent.emptyText||'',`<button class="btn pri" data-new="${ent.col}">Create ${esc(ent.label.toLowerCase())}</button>`);
+  return head+`<div class="card tw"><table><thead><tr>${cols.map(f=>`<th>${esc(f.label)}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(f=>`<td>${cell(r,f)}</td>`).join('')}<td style="text-align:right;white-space:nowrap"><button class="btn sm" data-edit="${ent.col}:${r.id}">Edit</button> <button class="btn sm danger" data-del="${ent.col}:${r.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+function bindEntityActions(root){
+  root.onclick=e=>{
+    const b=e.target.closest('[data-new],[data-edit],[data-del]');if(!b)return;
+    if(b.dataset.new)return entityForm(REG.entities[b.dataset.new]);
+    const [c,id]=(b.dataset.edit||b.dataset.del).split(':');const ent=REG.entities[c],rec=DB.get(c,id);
+    if(!rec)return;
+    b.dataset.edit?entityForm(ent,rec):del(ent,rec);
+  };
+}
+
+/* ---------- tiny chart kit (no external libs; shared by all modules) ---------- */
+const Charts={
+  bars(data,{h=150,color='var(--vio)',min=0,max=null,line=null}={}){ // data:[{label,value,tip}]
+    if(!data.length||data.every(d=>!d.value))return null;
+    const w=Math.max(data.length*34,200),mx=max??Math.max(...data.map(d=>d.value)),pad=18,bh=h-pad-14,bw=Math.min(26,(w-10)/data.length-6),sc=v=>Math.max(0,(v-min)/(mx-min))*bh;
+    const g=data.map((d,i)=>{const x=8+i*((w-16)/data.length)+(((w-16)/data.length)-bw)/2,y=pad+bh-sc(d.value);
+      return `<g><title>${esc(d.tip||d.label)}: ${d.value}</title><rect x="${x}" y="${y}" width="${bw}" height="${sc(d.value)}" rx="4" fill="${d.color||color}" opacity=".9"/><text class="bar-lab" x="${x+bw/2}" y="${h-3}" text-anchor="middle">${esc(d.label)}</text></g>`}).join('');
+    const ln=line!=null?`<line x1="0" x2="${w}" y1="${pad+bh-sc(line)}" y2="${pad+bh-sc(line)}" stroke="var(--warn)" stroke-dasharray="4 3"/><text class="bar-lab" x="${w-2}" y="${pad+bh-sc(line)-3}" text-anchor="end">${line}</text>`:'';
+    return `<svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="height:${h}px">${g}${ln}</svg>`;
+  },
+  line(data,{h=150,min=0,max=100}={}){ // data:[{label,value}]
+    if(!data.length)return null;
+    const w=300,pad=22,xs=i=>data.length===1?w/2:pad+i*((w-pad*2)/(data.length-1)),ys=v=>h-22-((v-min)/(max-min))*(h-40);
+    const pts=data.map((d,i)=>[xs(i),ys(d.value)]);
+    const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+    return `<svg class="chart" viewBox="0 0 ${w} ${h}" style="height:${h}px"><path d="${path}" fill="none" stroke="var(--bur2)" stroke-width="2.4" stroke-linejoin="round"/>${pts.map((p,i)=>`<g><title>${esc(data[i].label)}: ${data[i].value}</title><circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--bg)" stroke="var(--lav)" stroke-width="2"/><text class="bar-lab" x="${p[0]}" y="${h-4}" text-anchor="middle">${esc(data[i].label)}</text></g>`).join('')}</svg>`;
+  },
+};
+
+/* ============================================================
+   ANALYTICS SERVICE (grows in Phase 5). Pure functions over DB;
+   dashboard + (later) the AI use the same numbers.
+   ============================================================ */
+const Stats={
+  subjectAvg(sid){return Grade.final(Grade.actual(),sid)},
+  general(){return Grade.general(Grade.actual())},
+  byPeriod(){
+    const per={};
+    for(const g of DB.list('gradeRecords')){if(g.score==='')continue;(per[g.period]=per[g.period]||[]).push(g.score)}
+    return Object.keys(per).sort().map(p=>({label:p,value:+(per[p].reduce((a,b)=>a+b,0)/per[p].length).toFixed(2)}));
+  },
+  activityByDay(n=14){
+    const out=[];for(let i=n-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);out.push({key:dkey(d),label:String(d.getDate()),value:0})}
+    const m=Object.fromEntries(out.map(o=>[o.key,o]));
+    for(const a of DB.list('activity')){const k=dkey(a.at);if(m[k]&&a.verb!=='deleted')m[k].value++}
+    return out;
+  },
+  assignmentCounts(){const c={pending:0,ongoing:0,completed:0};for(const a of DB.list('assignments'))c[a.status]=(c[a.status]||0)+1;return c},
+};
+
+/* ============================================================
+   MODULES (Phase 2 registers entities + search + widgets;
+   specialized tools arrive phase by phase)
+   ============================================================ */
+const PERIODS=['T1','T2','T3'];
+const go=h=>{location.hash=h};
+
+REG.register({
+  id:'gradelab',name:'GradeLab',icon:'grade',path:'/gradelab',desc:'Grades, averages and simulations',render:el=>renderGradeLab(el),
+  entities:[
+    {col:'subjects',label:'Subject',plural:'Subjects & weights',title:r=>r.name,cols:4,
+      emptyTitle:'Add your subjects',emptyText:'Subjects are shared across GradeLab, RecallForge and ClassVault.',
+      validate:o=>(o.wWW+o.wPT+o.wQA!==100)?'Weights must add up to 100 (currently '+(o.wWW+o.wPT+o.wQA)+').':'',
+      fields:[{key:'name',label:'Subject name',type:'text',req:1},{key:'wWW',label:'Written Work %',type:'number',req:1,min:0,max:100,def:20},{key:'wPT',label:'Performance Task %',type:'number',req:1,min:0,max:100,def:50},{key:'wQA',label:'Exams %',type:'number',req:1,min:0,max:100,def:30},{key:'description',label:'Description',type:'textarea'}]},
+    {col:'gradeRecords',label:'Grade',plural:'Grades',title:r=>{const s=DB.get('subjects',r.subjectId);return `${s?s.name:'Subject'} ${r.period}: ${r.score}`},cols:3,
+      emptyTitle:'No grades recorded',emptyText:'Add a subject first, then record its term grades.',
+      fields:[{key:'subjectId',label:'Subject',type:'ref',to:'subjects',req:1},{key:'period',label:'Period',type:'select',options:PERIODS},{key:'score',label:'Grade',type:'number',req:1,min:0,max:100,step:'0.01'}]},
+  ],
+  widgets:[
+    {id:'avg',title:'General average',span:1,render:el=>{
+      const g=Stats.general();
+      const gs=Grade.set();el.innerHTML=g==null?empty('No grades yet','Record term grades in GradeLab to see your average.',`<a class="btn pri" href="#/gradelab">Open GradeLab</a>`):`<div class="big">${gs.round?g:g.toFixed(2)}</div><div class="mut small">${g>=gs.award?'Award range (≥'+gs.award+')':g>=gs.pass?'Passing (≥'+gs.pass+')':'Below passing ('+gs.pass+')'} · ${DB.list('subjects').filter(s=>Stats.subjectAvg(s.id)!=null).length} subject(s) graded</div>`;
+    }},
+    {id:'subjects',title:'Active subjects',span:1,render:el=>{
+      const n=DB.list('subjects').length;
+      el.innerHTML=n?`<div class="big">${n}</div><div class="mut small">${DB.list('subjects').slice(0,4).map(s=>esc(s.name)).join(' · ')}${n>4?' …':''}</div>`:empty('No subjects','Add the subjects you take this year.',`<button class="btn pri" data-new="subjects">Add subject</button>`);
+    }},
+    {id:'trend',title:'Grade trend',span:1,render:el=>{
+      const c=Charts.line(Stats.byPeriod());
+      el.innerHTML=c||empty('No trend yet','Grades from at least one period are needed.');
+    }},
+  ],
+});
+REG.register({
+  id:'recallforge',name:'RecallForge',icon:'recall',path:'/recallforge',desc:'Study sets, flashcards and quizzes',
+  entities:[
+    {col:'studySets',label:'Study set',plural:'Study sets',title:r=>r.title,cols:3,emptyTitle:'Create a study set',emptyText:'Group questions, notes and flashcards by subject and topic.',
+      fields:[{key:'title',label:'Title',type:'text',req:1},{key:'subjectId',label:'Subject',type:'ref',to:'subjects'},{key:'topic',label:'Topic',type:'text'},{key:'docId',label:'Related document (ClassVault)',type:'ref',to:'documents'},{key:'notes',label:'Lesson notes',type:'textarea'}]},
+    {col:'flashcards',label:'Flashcard',plural:'Flashcards',title:r=>r.front,cols:3,emptyTitle:'No flashcards yet',emptyText:'Create a study set, then add cards to it.',
+      defaults:{ease:2.5,interval:0,reps:0,due:'',right:0,wrong:0,fav:false,diff:''},
+      fields:[{key:'setId',label:'Study set',type:'ref',to:'studySets',req:1},{key:'front',label:'Question / front',type:'textarea',req:1},{key:'back',label:'Answer / back',type:'textarea',req:1},{key:'explanation',label:'Explanation (shown in quiz review)',type:'textarea'}]},
+  ],
+  widgets:[
+    {id:'study',title:'Recent study sets',span:1,render:el=>{
+      const r=[...DB.list('studySets')].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)).slice(0,5);
+      el.innerHTML=r.length?`<div class="list">${r.map(s=>`<div class="row"><div class="t">${esc(s.title)}</div><span class="pill">${DB.list('flashcards').filter(f=>f.setId===s.id).length} cards</span></div>`).join('')}</div>`:empty('No study sets','Create one in RecallForge.',`<button class="btn pri" data-new="studySets">New study set</button>`);
+    }},
+  ],
+});
+REG.register({
+  id:'classvault',name:'ClassVault',icon:'vault',path:'/classvault',desc:'Assignments, files and archive',
+  entities:[
+    {col:'assignments',label:'Assignment',plural:'Assignments',title:r=>r.title,cols:5,emptyTitle:'No assignments',emptyText:'Add assignments with deadlines to get reminders.',
+      fields:[{key:'title',label:'Title',type:'text',req:1},{key:'subjectId',label:'Subject',type:'ref',to:'subjects'},{key:'deadline',label:'Deadline',type:'date'},{key:'studySetId',label:'Related study set (RecallForge)',type:'ref',to:'studySets'},{key:'priority',label:'Priority',type:'select',options:['Low','Medium','High'],def:'Medium'},{key:'status',label:'Status',type:'select',options:['pending','ongoing','completed'],def:'pending'},{key:'description',label:'Instructions / requirements',type:'textarea'}]},
+  ],
+  widgets:[
+    {id:'deadlines',title:'Upcoming deadlines',span:1,render:el=>{
+      const r=DB.list('assignments').filter(a=>a.deadline&&a.status!=='completed').sort((a,b)=>a.deadline.localeCompare(b.deadline)).slice(0,6);
+      el.innerHTML=r.length?`<div class="list">${r.map(a=>{const d=daysUntil(a.deadline);return `<div class="row"><div class="t">${esc(a.title)}</div><span class="pill ${d<0?'hi':d<=2?'md':''}">${d<0?Math.abs(d)+'d overdue':d===0?'today':d+'d'}</span></div>`}).join('')}</div>`:empty('No deadlines','Assignments with deadlines appear here.',`<button class="btn pri" data-new="assignments">Add assignment</button>`);
+    }},
+    {id:'recentAsg',title:'Recent assignments',span:1,render:el=>{
+      const r=[...DB.list('assignments')].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)).slice(0,5);
+      el.innerHTML=r.length?`<div class="list">${r.map(a=>`<div class="row"><div class="t">${esc(a.title)}</div><span class="pill ${a.status==='completed'?'ok':a.status==='ongoing'?'vi':''}">${esc(a.status)}</span></div>`).join('')}</div>`:empty('Nothing yet','Your latest assignments appear here.');
+    }},
+    {id:'completion',title:'Assignment completion',span:1,render:el=>{
+      const c=Stats.assignmentCounts(),t=c.pending+c.ongoing+c.completed;
+      el.innerHTML=t?`<div class="big">${Math.round(c.completed/t*100)}%</div><div class="mut small">${c.completed} of ${t} completed · ${c.ongoing} ongoing · ${c.pending} pending</div>`:empty('No assignments','Completion rate shows once you add some.');
+    }},
+  ],
+});
+REG.register({
+  id:'codecrate',name:'CodeCrate',icon:'code',path:'/codecrate',desc:'Snippets, projects and code notes',
+  entities:[
+    {col:'snippets',label:'Snippet',plural:'Snippets',title:r=>r.title,cols:3,emptyTitle:'Save your first snippet',emptyText:'Keep code you want to reuse, with notes on how it works.',
+      fields:[{key:'title',label:'Title',type:'text',req:1},{key:'language',label:'Language',type:'select',options:['C++','JavaScript','Python','Java','HTML','CSS','PHP','SQL','VB.NET','Pascal','Other'],def:'JavaScript'},{key:'tags',label:'Tags (comma separated)',type:'text'},{key:'projectId',label:'Project',type:'ref',to:'projects'},{key:'description',label:'Description / explanation',type:'textarea'},{key:'code',label:'Code',type:'code'}]},
+    {col:'projects',label:'Project',plural:'Projects',title:r=>r.name,cols:3,emptyTitle:'No projects',emptyText:'Track what you are building and link snippets to it.',
+      fields:[{key:'name',label:'Name',type:'text',req:1},{key:'status',label:'Status',type:'select',options:['Planning','Active','Paused','Completed'],def:'Planning'},{key:'technologies',label:'Technologies',type:'text'},{key:'description',label:'Description',type:'textarea'}]},
+    {col:'codeNotes',label:'Code note',plural:'Code notes',title:r=>r.title,cols:2,emptyTitle:'No code notes',emptyText:'Write down concepts, algorithms and debugging fixes.',
+      fields:[{key:'title',label:'Title',type:'text',req:1},{key:'kind',label:'Type',type:'select',options:['Concept','Algorithm','Debugging fix','Reference'],def:'Concept'},{key:'body',label:'Note',type:'textarea'}]},
+  ],
+  widgets:[
+    {id:'snips',title:'Recent snippets',span:1,render:el=>{
+      const r=[...DB.list('snippets')].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)).slice(0,5);
+      el.innerHTML=r.length?`<div class="list">${r.map(s=>`<div class="row"><div class="t">${esc(s.title)}</div><span class="pill vi">${esc(s.language)}</span></div>`).join('')}</div>`:empty('No snippets','Save code in CodeCrate.',`<button class="btn pri" data-new="snippets">New snippet</button>`);
+    }},
+  ],
+});
+// shared (non-module) widgets
+REG.register({id:'core',name:'Core',entities:[],widgets:[
+  {id:'activity',title:'Recent activity',span:2,render:el=>{
+    const r=[...DB.list('activity')].reverse().slice(0,8);
+    el.innerHTML=r.length?`<div class="list">${r.map(a=>`<div class="row"><div class="t">${a.verb[0].toUpperCase()+a.verb.slice(1)} ${esc((REG.entities[a.col]||{label:a.col}).label.toLowerCase())} · <b>${esc(a.label)}</b></div><span class="mut small">${ago(a.at)}</span></div>`).join('')}</div>`:empty('No activity yet','What you create and edit shows up here.');
+  }},
+  {id:'actdays',title:'Activity (14 days)',span:1,render:el=>{
+    el.innerHTML=Charts.bars(Stats.activityByDay())||empty('No activity','Your daily activity chart fills in as you use LUSORIEN.');
+  }},
+  {id:'quick',title:'Quick actions',span:1,render:el=>{
+    el.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:8px">${['subjects','assignments','studySets','snippets'].map(c=>`<button class="btn" data-new="${c}">+ ${esc(REG.entities[c].label)}</button>`).join('')}</div>`;
+  }},
+]});
+
+/* ============================================================
+   SHELL — layout, router, palette, notifications
+   ============================================================ */
+const NAV=[{id:'dashboard',name:'Dashboard',icon:'home',path:'/'},
+  ...['gradelab','recallforge','classvault','codecrate'].map(id=>{const m=REG.mod(id);return{id,name:m.name,icon:m.icon,path:m.path}}),
+  {id:'analytics',name:'Analytics',icon:'chart',path:'/analytics'},
+  {id:'graph',name:'Knowledge Graph',icon:'graph',path:'/graph'},
+  {id:'ai',name:'LUSORIEN AI',icon:'ai',path:'/ai'},
+  {id:'settings',name:'Settings',icon:'set',path:'/settings'}];
+const curPath=()=>(location.hash.slice(1)||'/');
+const initials=()=>((DB.d.profile.name||'L').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('')||'L').toUpperCase();
+
+function renderChrome(){
+  const p=curPath();
+  $('#side').innerHTML=`<div class="brand"><div class="logo">L</div><span>LUSORIEN</span></div>`+
+    NAV.map(n=>`<a class="nav ${p===n.path?'on':''}" href="#${n.path}" title="${esc(n.name)}">${ico(n.icon)}<span>${esc(n.name)}</span></a>`).join('')+
+    `<div class="sp"></div><button class="nav" id="colbtn" style="background:none;border:0;text-align:left">${ico('panel')}<span>Collapse</span></button>`;
+  $('#top').innerHTML=`<button class="ibtn" id="burger" aria-label="Menu">${ico('menu')}</button>
+   <button class="srch" id="sbtn">${ico('search').replace('<svg','<svg width="16" height="16"')}<span>Search or run a command</span><span class="kbd">Ctrl K</span></button>
+   <div class="sp" style="flex:1"></div>
+   <button class="ibtn" id="qa" title="Quick create" aria-label="Quick create">${ico('plus')}</button>
+   <button class="ibtn" id="thm" title="Toggle theme" aria-label="Toggle theme">${ico('sun')}</button>
+   <button class="ibtn" id="bell" title="Notifications" aria-label="Notifications">${ico('bell')}${Notify.unread()?'<i class="dot"></i>':''}</button>
+   <button class="av" id="prof" title="Profile">${esc(initials())}</button>`;
+  $('#bnav').innerHTML=['dashboard','gradelab','recallforge','classvault','codecrate'].map(id=>{const n=NAV.find(x=>x.id===id);return `<a href="#${n.path}" class="${p===n.path?'on':''}">${ico(n.icon)}${esc(n.name.replace('Dashboard','Home'))}</a>`}).join('');
+  $('#app').classList.toggle('collapsed',!!DB.d.settings.collapsed);
+  $('#colbtn').onclick=()=>DB.setting('collapsed',!DB.d.settings.collapsed);
+  $('#burger').onclick=()=>$('#app').classList.toggle('drawer');
+  $('#scrim').onclick=()=>$('#app').classList.remove('drawer');
+  $('#sbtn').onclick=openPalette;
+  $('#thm').onclick=toggleTheme;
+  $('#prof').onclick=()=>go('/settings');
+  $('#qa').onclick=()=>openPalette('create ');
+  $('#bell').onclick=toggleBell;
+}
+function applyTheme(){document.documentElement.dataset.theme=DB.d.settings.theme}
+function toggleTheme(){DB.setting('theme',DB.d.settings.theme==='dark'?'light':'dark');applyTheme()}
+function toggleBell(e){
+  e&&e.stopPropagation();
+  const ex=$('.pop');if(ex){ex.remove();return}
+  const p=document.createElement('div');p.className='pop';
+  const ns=DB.list('notifications').slice(0,30);
+  p.innerHTML=`<div class="row"><b style="flex:1">Notifications</b>${ns.length?'<button class="btn sm" data-clear>Mark all read</button>':''}</div>`+
+   (ns.length?ns.map(n=>`<a class="row" style="text-decoration:none;color:var(--txt)" href="${n.link||'#'}"><span class="t" style="white-space:normal">${n.read?'':'<b style="color:var(--bur2)">● </b>'}${esc(n.text)}</span><span class="mut small">${ago(n.at)}</span></a>`).join(''):empty('All quiet','Deadline reminders show up here.'));
+  document.body.append(p);
+  const c=$('[data-clear]',p);if(c)c.onclick=ev=>{ev.stopPropagation();DB.list('notifications').forEach(n=>n.read=true);DB.save();DB.emit();p.remove()};
+  setTimeout(()=>document.addEventListener('click',function h(ev){if(!p.contains(ev.target)){p.remove();document.removeEventListener('click',h)}}),0);
+}
+
+/* ---------- dashboard (customizable, persisted) ---------- */
+let editMode=false;
+function dashLayout(){
+  let l=DB.d.settings.dash;
+  if(!Array.isArray(l))l=['avg','subjects','completion','deadlines','trend','actdays','activity','study','recentAsg','snips','quick'].map(id=>({id,span:REG.widgets[id].span}));
+  return l.filter(w=>REG.widgets[w.id]);
+}
+function renderDashboard(el){
+  const lay=dashLayout(),name=DB.d.profile.name;
+  const hidden=Object.values(REG.widgets).filter(w=>!lay.some(x=>x.id===w.id));
+  el.innerHTML=`<div class="ph"><div><h1>${name?'Welcome back, '+esc(name.split(' ')[0]):'Dashboard'}</h1><p>Everything here comes from your own records.</p></div><div class="sp"></div>
+   ${editMode&&hidden.length?`<select id="addw" class="btn"><option value="">+ Add widget…</option>${hidden.map(w=>`<option value="${w.id}">${esc(w.title)}</option>`).join('')}</select>`:''}
+   ${editMode?'<button class="btn" id="resetd">Reset layout</button>':''}
+   <button class="btn ${editMode?'pri':''}" id="editd">${editMode?'Done':'Customize'}</button></div>
+   <div class="grid ${editMode?'edit':''}" id="dg">${lay.map((w,i)=>`<section class="card s${w.span}" draggable="${editMode}" data-i="${i}" data-w="${w.id}"><h3>${esc(REG.widgets[w.id].title)}<span class="sp"></span><span class="wtools">
+     <button class="btn sm" data-a="l" title="Move earlier">←</button><button class="btn sm" data-a="r" title="Move later">→</button>
+     <button class="btn sm" data-a="s" title="Resize">${['S','M','L'][w.span-1]}</button><button class="btn sm danger" data-a="x" title="Remove">✕</button></span></h3><div class="wb"></div></section>`).join('')}</div>
+   ${lay.length?'':empty('Your dashboard is empty','Click Customize, then add widgets.')}`;
+  el.querySelectorAll('section').forEach(s=>REG.widgets[s.dataset.w].render($('.wb',s)));
+  bindEntityActions(el);
+  const save=l=>DB.setting('dash',l);
+  $('#editd').onclick=()=>{editMode=!editMode;renderDashboard(el)};
+  const rs=$('#resetd');if(rs)rs.onclick=()=>save(null);
+  const aw=$('#addw');if(aw)aw.onchange=()=>aw.value&&save([...lay,{id:aw.value,span:REG.widgets[aw.value].span}]);
+  el.querySelectorAll('[data-a]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();const i=+b.closest('section').dataset.i,l=[...lay],a=b.dataset.a;
+    if(a==='x')l.splice(i,1);
+    else if(a==='s')l[i]={...l[i],span:l[i].span%3+1};
+    else{const j=a==='l'?i-1:i+1;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]]}
+    save(l);
+  });
+  let from=null;
+  el.querySelectorAll('section[draggable=true]').forEach(s=>{
+    s.ondragstart=()=>{from=+s.dataset.i};s.ondragover=e=>e.preventDefault();
+    s.ondrop=e=>{e.preventDefault();const to=+s.dataset.i;if(from==null||from===to)return;const l=[...lay],[m]=l.splice(from,1);l.splice(to,0,m);save(l)};
+  });
+}
+
+/* ============================================================
+   GRADE ENGINE — pure functions, shared by GradeLab, dashboard,
+   (later) analytics and AI. cells = {subjectId:{T1:90,...}}
+   ============================================================ */
+let QS=['T1','T2','T3'];
+const setTerms=()=>{const n=Math.max(1,Math.min(6,Number((DB.d.settings.grade||{}).terms)||3));QS=Array.from({length:n},(_,i)=>'T'+(i+1))};
+const Grade={
+  set(){return Object.assign({pass:85,award:90,round:true,terms:3},DB.d.settings.grade||{})},
+  // DepEd Order 8 s.2015 Appendix B (standard table): 60->75, +1 per 1.6 initial points; below 60 -> 60..74 in steps of 4
+  transmute(I){I=Math.max(0,Math.min(100,I));return I>=60?Math.min(100,75+Math.floor((I-60)/1.6+1e-9)):60+Math.floor(I/4+1e-9)},
+  actual(){const c={};for(const g of DB.list('gradeRecords')){if(g.score===''||g.score==null)continue;(c[g.subjectId]=c[g.subjectId]||{})[g.period]=Number(g.score)}return c},
+  final(cells,sid,fill=null){
+    const row=cells[sid]||{};let v=QS.map(q=>row[q]).map(x=>x==null?(fill==null?null:fill):x).filter(x=>x!=null);
+    if(!v.length)return null;const m=v.reduce((a,b)=>a+b,0)/v.length;return Grade.set().round?Math.round(m):+m.toFixed(2);
+  },
+  general(cells,fill=null){
+    const f=DB.list('subjects').map(s=>Grade.final(cells,s.id,fill)).filter(x=>x!=null);
+    if(!f.length)return null;const m=f.reduce((a,b)=>a+b,0)/f.length;return Grade.set().round?Math.round(m):+m.toFixed(2);
+  },
+  termAvg(cells,q){const v=DB.list('subjects').map(s=>(cells[s.id]||{})[q]).filter(x=>x!=null);return v.length?+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(2):null},
+  // lowest uniform grade for every missing term so that general >= target (null = impossible, 0 = already secured)
+  needGeneral(cells,target){
+    const g=Grade.set(),thr=g.round?target-.5:target;
+    const raw=x=>{const f=DB.list('subjects').map(s=>{const row=cells[s.id]||{};const v=QS.map(q=>row[q]==null?x:row[q]);return v.reduce((a,b)=>a+b,0)/QS.length});return f.length?f.reduce((a,b)=>a+b,0)/f.length:null};
+    const miss=DB.list('subjects').some(s=>QS.some(q=>(cells[s.id]||{})[q]==null));
+    if(raw(0)==null)return undefined;
+    if(!miss)return raw(0)>=thr?0:null;
+    if(raw(0)>=thr)return 0;if(raw(100)<thr)return null;
+    let lo=0,hi=100;for(let i=0;i<40;i++){const m=(lo+hi)/2;raw(m)>=thr?hi=m:lo=m}return Math.ceil(hi*100)/100;
+  },
+  needSubject(cells,sid,target){
+    const g=Grade.set(),thr=g.round?target-.5:target,row=cells[sid]||{};
+    const have=QS.filter(q=>row[q]!=null),m=QS.length-have.length,sum=have.reduce((a,q)=>a+row[q],0);
+    if(!m)return sum/QS.length>=thr?0:null;const x=(QS.length*thr-sum)/m;return x<=0?0:x>100?null:Math.ceil(x*100)/100;
+  },
+};
+
+/* ============================================================
+   GRADELAB PAGE
+   ============================================================ */
+const GL={tab:'overview',sim:null,simId:null};
+const STE_PRESET=['Science','Research','VE / ESP','English','Robotics','Electronics','Math','Araling Panlipunan','Filipino','MAPEH'].map(n=>[n,20,50,30]);
+const stat=(v,t)=>v==null?'<span class="mut">—</span>':`<span class="pill ${v>=t?'ok':'bad'}">${v>=t?'Passing':'Below'}</span>`;
+function gradeGrid(cells,editable,base){
+  const subs=DB.list('subjects');
+  return `<div class="tw"><table><thead><tr><th>Subject</th>${QS.map(q=>`<th style="text-align:center">${q}</th>`).join('')}<th style="text-align:center">Final</th><th></th></tr></thead><tbody>${subs.map(s=>`<tr data-sid="${s.id}"><td>${esc(s.name)}</td>${QS.map(q=>{const v=(cells[s.id]||{})[q],b=base&&(base[s.id]||{})[q];return `<td style="text-align:center"><input class="gin ${base&&v!==b?'chg':''}" inputmode="decimal" data-s="${s.id}" data-q="${q}" value="${v??''}" placeholder="–" aria-label="${esc(s.name)} ${q}"></td>`}).join('')}<td style="text-align:center" data-fin="${s.id}"></td><td data-st="${s.id}"></td></tr>`).join('')}</tbody></table></div>`;
+}
+function glRefresh(root,cells,base){
+  const g=Grade.set();
+  root.querySelectorAll('[data-fin]').forEach(td=>{const f=Grade.final(cells,td.dataset.fin);const a=base?Grade.final(base,td.dataset.fin):null;
+    td.innerHTML=f==null?'<span class="mut">—</span>':`<b>${f}</b>${base&&a!=null&&a!==f?` <span class="mut small">(${f>a?'+':''}${(f-a).toFixed(f%1||a%1?2:0)})</span>`:''}`;
+    root.querySelector(`[data-st="${td.dataset.fin}"]`).innerHTML=stat(f,g.pass)});
+  const ge=Grade.general(cells),ga=base?Grade.general(base):null,el=root.querySelector('#gsum');
+  if(el)el.innerHTML=ge==null?'<span class="mut">Enter grades to see your general average</span>':`<div class="big">${ge}${base&&ga!=null&&ga!==ge?`<span class="mut small" style="font-size:14px"> (recorded ${ga})</span>`:''}</div><div class="mut small">${ge>=g.award?'In the academic-excellence range (≥'+g.award+')':ge>=g.pass?'Passing. Need '+(g.award-ge).toFixed(g.round?0:2)+' more for the '+g.award+' award line':'Below the '+g.pass+' passing mark'}</div><div class="bar"><i style="width:${Math.max(0,Math.min(100,(ge-60)/40*100))}%"></i></div>`;
+  const bars=root.querySelector('#gbars');if(bars){const d=DB.list('subjects').map(s=>({label:s.name.slice(0,5),tip:s.name,value:Grade.final(cells,s.id)||0,color:(Grade.final(cells,s.id)||0)>=g.pass?'var(--vio)':'var(--bad)'}));bars.innerHTML=Charts.bars(d,{min:60,max:100,line:g.pass,h:170})||empty('No grades yet','Enter term grades to compare subjects.')}
+  const ln=root.querySelector('#gline');if(ln){const d=QS.map(q=>({label:q,value:Grade.termAvg(cells,q)})).filter(x=>x.value!=null);ln.innerHTML=Charts.line(d,{min:60,max:100,h:170})||empty('No trend yet','Grades from at least one term are needed.')}
+  const pl=root.querySelector('#plan');if(pl)planHtml(pl,cells);
+}
+function planHtml(el,cells){
+  const g=Grade.set(),subs=DB.list('subjects');
+  const tg=+($('#tgen')?.value||g.award),ts=+($('#tsub')?.value||g.pass);
+  const fmt=n=>n===undefined?'—':n===null?'<span class="pill bad">not reachable</span>':n===0?'<span class="pill ok">already secured</span>':`<b>${n}</b>`;
+  el.innerHTML=`<div class="inl" style="margin-bottom:10px"><div class="f"><label>Target general average</label><input id="tgen" class="gin" style="width:80px" value="${tg}"></div><div class="f"><label>Target final per subject</label><input id="tsub" class="gin" style="width:80px" value="${ts}"></div></div>
+   <p style="margin:6px 0 10px">To reach a general average of <b>${tg}</b>, every missing term grade (all subjects) needs to average at least: ${fmt(Grade.needGeneral(cells,tg))}</p>
+   <div class="tw"><table><thead><tr><th>Subject</th><th>Terms left</th><th>Needed avg in remaining terms for a final of ${ts}</th></tr></thead><tbody>${subs.map(s=>{const left=QS.filter(q=>(cells[s.id]||{})[q]==null).length;return `<tr><td>${esc(s.name)}</td><td>${left}</td><td>${left?fmt(Grade.needSubject(cells,s.id,ts)):'<span class="mut">complete</span>'}</td></tr>`}).join('')}</tbody></table></div>
+   <div class="note">Uses ${g.round?'DepEd rounding (final grades round to whole numbers, so the bar is target − 0.5)':'unrounded averages'}. Change this under Settings in GradeLab.</div>`;
+  ['tgen','tsub'].forEach(i=>$('#'+i,el).oninput=()=>planHtml(el,cells));
+  const a=document.activeElement;
+}
+function upsertGrade(sid,q,v){
+  const ex=DB.list('gradeRecords').find(r=>r.subjectId===sid&&r.period===q);
+  if(v===''||v==null){if(ex){DB.d.gradeRecords=DB.d.gradeRecords.filter(r=>r!==ex);DB.save()}return}
+  if(ex){ex.score=v;ex.updatedAt=now();DB.save()}
+  else{DB.d.gradeRecords.push({id:uid(),subjectId:sid,period:q,score:v,createdAt:now(),updatedAt:now()});DB.save();Activity.log('created','gradeRecords',DB.d.gradeRecords.at(-1))}
+}
+const parseG=v=>{v=String(v).trim().replace(',','.');if(v==='')return'';const n=Number(v);return isFinite(n)&&n>=0&&n<=100?n:NaN};
+function renderGradeLab(el){
+  const subs=DB.list('subjects'),tabs=[['overview','Overview'],['calc','Calculator'],['sim','Simulator'],['subjects','Subjects & weights'],['analytics','Analytics'],['settings','Settings']];
+  el.innerHTML=`<div class="ph"><div><h1>GradeLab</h1><p>Recorded grades, simulations and targets. Pass mark ${Grade.set().pass}, award line ${Grade.set().award}.</p></div></div>
+   <div class="tabs">${tabs.map(([k,n])=>`<button class="tab ${GL.tab===k?'on':''}" data-gt="${k}">${n}</button>`).join('')}</div><div id="glb"></div>`;
+  el.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>{GL.tab=b.dataset.gt;renderGradeLab(el)});
+  const b=$('#glb',el);
+  if(GL.tab==='subjects'){
+    b.innerHTML=entityTable(REG.entities.subjects)+(subs.length?'':`<div class="card" style="margin-top:14px"><h3>Quick start</h3><p class="mut">Add your 10 Grade 10 STE subjects. All start at 20% written work / 50% performance task / 30% exams, the DO 015 weight for core subjects. MAPEH, Research, Robotics and Electronics may differ, so please correct them with your teachers' numbers.</p><button class="btn pri" id="preset">Add my STE subjects</button></div>`);
+    bindEntityActions(b);const pr=$('#preset',b);if(pr)pr.onclick=()=>{STE_PRESET.forEach(([name,a,c,d])=>DB.add('subjects',{name,wWW:a,wPT:c,wQA:d,description:''}));toast('Subjects added')};
+    return;
+  }
+  if(GL.tab==='analytics'&&subs.length)return Analytics.renderModule(b,'gradelab');
+  if(!subs.length){b.innerHTML=empty('Add your subjects first','GradeLab needs subjects before you can record grades.',`<button class="btn pri" id="gosub">Go to subjects</button>`);$('#gosub',b).onclick=()=>{GL.tab='subjects';renderGradeLab(el)};return}
+  if(GL.tab==='overview'){
+    const cells=Grade.actual();
+    b.innerHTML=`<div class="grid"><section class="card s1"><h3>General average</h3><div id="gsum"></div></section>
+     <section class="card s1"><h3>Subject finals</h3><div id="gbars"></div></section>
+     <section class="card s1"><h3>Average by term</h3><div id="gline"></div></section>
+     <section class="card s3"><h3>Recorded term grades</h3>${gradeGrid(cells,true)}<div class="note">Type the term grade from your report card. Saved automatically. Finals show the average of the terms recorded so far.</div></section></div>`;
+    glRefresh(b,cells);
+    b.querySelectorAll('.gin').forEach(inp=>inp.onchange=()=>{const v=parseG(inp.value);if(Number.isNaN(v)){inp.classList.add('bad');toast('Grades must be 0–100');return}inp.classList.remove('bad');upsertGrade(inp.dataset.s,inp.dataset.q,v);glRefresh(b,Grade.actual())});
+  }
+  else if(GL.tab==='sim'){
+    const base=Grade.actual();if(!GL.sim)GL.sim=JSON.parse(JSON.stringify(base));
+    const saved=DB.list('simulations');
+    b.innerHTML=`<div class="simbanner sim-b"><b>SIMULATION</b> — nothing here changes your recorded grades. Violet boxes are hypothetical changes.</div>
+     <div class="grid sim"><section class="card s1"><h3>Simulated general average</h3><div id="gsum"></div></section>
+     <section class="card s1"><h3>Simulated finals</h3><div id="gbars"></div></section>
+     <section class="card s1"><h3>Simulated term trend</h3><div id="gline"></div></section>
+     <section class="card s3 sim"><h3>Hypothetical grades<span class="sp"></span><button class="btn sm" id="simreset">Reset to recorded</button></h3>${gradeGrid(GL.sim,true,base)}</section>
+     <section class="card s2"><h3>Target planner (uses the simulated grades above)</h3><div id="plan"></div></section>
+     <section class="card s1"><h3>Saved scenarios</h3><div class="inl"><input id="sname" class="gin" style="width:140px;text-align:left" placeholder="Scenario name"><button class="btn sm" id="ssave">Save</button></div>
+      <div class="list" style="margin-top:8px">${saved.length?saved.map(x=>`<div class="row"><div class="t">${esc(x.name)}</div><button class="btn sm" data-ld="${x.id}">Load</button><button class="btn sm danger" data-dl="${x.id}">✕</button></div>`).join(''):'<div class="mut small">None yet.</div>'}</div></section></div>`;
+    glRefresh(b,GL.sim,base);
+    b.querySelectorAll('.gin[data-s]').forEach(inp=>inp.oninput=()=>{const v=parseG(inp.value);if(Number.isNaN(v)){inp.classList.add('bad');return}inp.classList.remove('bad');
+      const row=(GL.sim[inp.dataset.s]=GL.sim[inp.dataset.s]||{});v===''?delete row[inp.dataset.q]:row[inp.dataset.q]=v;
+      inp.classList.toggle('chg',(base[inp.dataset.s]||{})[inp.dataset.q]!==(v===''?undefined:v));glRefresh(b,GL.sim,base)});
+    $('#simreset',b).onclick=()=>{GL.sim=null;renderGradeLab(el)};
+    $('#ssave',b).onclick=()=>{const n=$('#sname',b).value.trim();if(!n)return toast('Give the scenario a name');DB.add('simulations',{name:n,cells:GL.sim});toast('Scenario saved')};
+    b.querySelectorAll('[data-ld]').forEach(x=>x.onclick=()=>{GL.sim=JSON.parse(JSON.stringify(DB.get('simulations',x.dataset.ld).cells));renderGradeLab(el)});
+    b.querySelectorAll('[data-dl]').forEach(x=>x.onclick=()=>confirmBox('Delete this saved scenario?',()=>DB.remove('simulations',x.dataset.dl)));
+  }
+  else if(GL.tab==='calc'){
+    const g=Grade.set();
+    b.innerHTML=`<div class="grid"><section class="card s2"><h3>Term grade calculator (DO 015, s. 2026)</h3>
+     <div class="inl"><div class="f"><label>Subject (loads its weights)</label><select id="cs">${subs.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div><div class="f"><label>Term</label><select id="cq">${QS.map(q=>`<option>${q}</option>`).join('')}</select></div></div>
+     <div class="tw"><table><thead><tr><th>Component</th><th>Weight %</th><th>Your total score</th><th>Highest possible</th></tr></thead><tbody>
+      ${[['WW','Written Work'],['PT','Performance Task'],['QA','Exams (summative tests + term exam)']].map(([k,n])=>`<tr><td>${n}</td><td><input class="gin" id="w${k}"></td><td><input class="gin" id="r${k}" inputmode="decimal"></td><td><input class="gin" id="m${k}" inputmode="decimal"></td></tr>`).join('')}</tbody></table></div>
+     <div class="note">For each component add up all your scores and all the highest possible scores for the term, then enter the two totals.</div></section>
+     <section class="card s1"><h3>Result</h3><div id="cres"></div></section></div>`;
+    const fillW=()=>{const s=DB.get('subjects',$('#cs',b).value);$('#wWW',b).value=s.wWW??20;$('#wPT',b).value=s.wPT??50;$('#wQA',b).value=s.wQA??30;calc()};
+    const calc=()=>{
+      const W={},P={};let ok=true,tw=0;
+      for(const k of['WW','PT','QA']){W[k]=Number($('#w'+k,b).value);const r=parseG($('#r'+k,b).value),m=Number($('#m'+k,b).value);tw+=W[k];
+        if(r===''||Number.isNaN(r)&&false||!m){ok=false;continue}const rr=Number($('#r'+k,b).value.replace(',','.'));if(!isFinite(rr)||rr<0||rr>m){ok=false;continue}P[k]=rr/m*100}
+      const res=$('#cres',b);
+      if(tw!==100){res.innerHTML=`<span class="err">Weights add up to ${tw}, they must be 100.</span>`;return}
+      if(!ok){res.innerHTML='<span class="mut">Fill in all three components (score ≤ highest possible).</span>';return}
+      const I=['WW','PT','QA'].reduce((a,k)=>a+P[k]*W[k]/100,0),T=Grade.transmute(I),Ir=Math.round(I);
+      res.innerHTML=`<div class="mut small">Initial grade (no transmutation)</div><div class="big">${I.toFixed(2)}</div><div class="mut small">Rounded: <b>${Ir}</b></div>
+       <div class="mut small" style="margin-top:10px">With the old DepEd table (2015): <b>${T}</b></div>
+       <div class="note">${['WW','PT','QA'].map(k=>`${k==="QA"?"Exams":k}: ${P[k].toFixed(1)}% × ${W[k]}% = ${(P[k]*W[k]/100).toFixed(2)}`).join('<br>')}</div>
+       <div class="inl" style="margin-top:10px"><button class="btn pri sm" id="csave" data-v="${Ir}">Save ${Ir} (rounded initial)</button><button class="btn sm" id="csave2" data-v="${T}">Save ${T} (old table)</button></div>
+       <div class="note">For SY 2026-27 DepEd uses an adjusted transmutation table that isn't built into this app. Compare these numbers with your report card, and if neither matches, type your teacher's grade in Overview.</div>`;
+      const sv=btn=>btn.onclick=()=>{const v=Number(btn.dataset.v),sid=$('#cs',b).value,q=$('#cq',b).value;const ex=(Grade.actual()[sid]||{})[q];const go=()=>{upsertGrade(sid,q,v);toast('Saved')};ex!=null?confirmBox(`This replaces the recorded ${q} grade (${ex}) with ${v}.`,go,'Replace'):go()};
+      sv($('#csave',b));sv($('#csave2',b));
+    };
+    $('#cs',b).onchange=fillW;b.querySelectorAll('input').forEach(i=>i.oninput=calc);fillW();
+  }
+  else if(GL.tab==='settings'){
+    const g=Grade.set();
+    b.innerHTML=`<div class="card" style="max-width:560px"><h3>Grading rules</h3><form id="gsf">
+      <div class="f"><label>Passing grade (per subject and general average)</label><input id="gp" value="${g.pass}"></div>
+      <div class="f"><label>Academic excellence line (general average)</label><input id="ga" value="${g.award}"></div>
+      <div class="f"><label>Number of terms per school year (DepEd SY 2026-27 uses 3)</label><input id="gt" value="${g.terms}"></div>
+      <div class="f"><label><input type="checkbox" id="gr" ${g.round?'checked':''} style="width:auto"> Round final grades and general average to whole numbers (DepEd report-card style)</label></div>
+      <button class="btn pri">Save rules</button></form><div class="note">Per-subject component weights live in "Subjects &amp; weights".</div></div>`;
+    $('#gsf',b).onsubmit=e=>{e.preventDefault();const p=Number($('#gp',b).value),a=Number($('#ga',b).value);if(!(p>0&&p<=100&&a>=p&&a<=100))return toast('Check the numbers: award line must be ≥ passing grade, both ≤ 100');const t=Number($('#gt',b).value);if(!(t>=1&&t<=6&&Number.isInteger(t)))return toast('Terms must be a whole number from 1 to 6');DB.d.settings.grade={pass:p,award:a,round:$('#gr',b).checked,terms:t};setTerms();GL.sim=null;DB.save();DB.emit();toast('Rules saved')};
+  }
+}
+
+/* ---------- module pages ---------- */
+const PLAN={
+  gradelab:['Grade calculator with configurable formulas','Grade simulator and target-average solver','GradeLab charts'],
+  recallforge:['Flashcard flip/review mode','Quiz generator (4 question types)','Spaced repetition and study analytics'],
+  classvault:['File upload, folders and preview','Academic archive','Search, filters and deadline timeline'],
+  codecrate:['Syntax-highlighted editor with line numbers','Copy, favorites and project–snippet linking','Code analytics'],
+};
+let modTab={};
+function renderModule(el,m){
+  if(m.render)return m.render(el);
+  const t=modTab[m.id]||m.entities[0].col;
+  el.innerHTML=`<div class="ph"><div><h1>${esc(m.name)}</h1><p>${esc(m.desc)}</p></div></div>
+   <div class="tabs">${m.entities.map(e=>`<button class="tab ${e.col===t?'on':''}" data-tab="${e.col}">${esc(e.plural)}</button>`).join('')}</div>
+   <div id="mb">${entityTable(REG.entities[t])}</div>
+   <div class="card" style="margin-top:18px"><h3>Coming in later phases</h3><div class="mut small">${PLAN[m.id].map(x=>'• '+esc(x)).join('<br>')}</div></div>`;
+  el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{modTab[m.id]=b.dataset.tab;renderModule(el,m)});
+  bindEntityActions(el);
+}
+function renderPlanned(el,title,desc,items){
+  el.innerHTML=`<div class="ph"><div><h1>${esc(title)}</h1><p>${esc(desc)}</p></div></div><div class="card"><h3>Not built yet</h3><div class="mut">This page is a placeholder so navigation is complete. It is scheduled for a later phase and has no working features yet:<br><br>${items.map(x=>'• '+esc(x)).join('<br>')}</div></div>`;
+}
+function renderSettings(el){
+  const p=DB.d.profile,a=DB.d.settings.ai;
+  el.innerHTML=`<div class="ph"><div><h1>Settings</h1><p>Profile, appearance and your data.</p></div></div>
+  <div class="grid"><section class="card s2"><h3>Profile</h3><form id="pf"><div class="f"><label>Name</label><input id="pn" value="${esc(p.name)}"></div><div class="f"><label>School</label><input id="ps" value="${esc(p.school)}"></div><div class="f"><label>Grade level</label><input id="pg" value="${esc(p.grade)}"></div><button class="btn pri">Save profile</button></form></section>
+  <section class="card"><h3>Appearance</h3><button class="btn" id="th2">Switch to ${DB.d.settings.theme==='dark'?'light':'dark'} theme</button></section>
+  <section class="card s3"><h3>Your data</h3><p class="mut small">Everything is stored in this browser only. Export regularly: clearing browser data deletes it.</p>
+   <p class="note" style="margin:-4px 0 10px">Backups include your records, grades, notes and AI chats. Uploaded <b>files</b> live in a separate browser store and are not in the JSON backup; download important files from ClassVault.</p><button class="btn" id="exp">Export backup (JSON)</button> <label class="btn" style="cursor:pointer">Import backup<input type="file" id="imp" accept=".json,application/json" hidden></label> <button class="btn danger" id="rst">Erase all data</button></section></div>`;
+  $('#pf').onsubmit=e=>{e.preventDefault();DB.d.profile={name:$('#pn').value.trim(),school:$('#ps').value.trim(),grade:$('#pg').value.trim()};DB.save();DB.emit();toast('Profile saved')};
+  $('#th2').onclick=toggleTheme;
+  $('#exp').onclick=()=>{const b=new Blob([DB.exportJSON()],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='lusorien-backup-'+today()+'.json';l.click();URL.revokeObjectURL(u)};
+  $('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>confirmBox('Importing replaces ALL current data with the backup. Continue?',()=>{try{DB.importJSON(r.result);toast('Backup restored')}catch(err){toast('Import failed: '+err.message)}},'Replace data');r.readAsText(f)};
+  $('#rst').onclick=()=>confirmBox('Erase every subject, grade, assignment, snippet and setting? Export a backup first if unsure.',()=>{DB.reset();applyTheme();toast('All data erased')},'Erase everything');
+}
+
+/* ---------- router ---------- */
+function render(){
+  renderChrome();
+  const p=curPath(),el=$('#main');editMode=editMode&&p==='/';
+  $('#app').classList.remove('drawer');aiFab();
+  if(p==='/')renderDashboard(el);
+  else if(p==='/settings')renderSettings(el);
+  else if(p==='/analytics')Analytics.renderGlobal(el);
+  else if(p==='/graph')renderGraph(el);
+  else if(p==='/ai')renderAI(el);
+  else{const m=REG.modules.find(m=>m.path===p);m?renderModule(el,m):go('/')}
+}
+let rq=0;const rerender=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{
+  // don't clobber an open form while typing: only re-render when no modal is open
+  if($('.ov'))return setTimeout(rerender,300);
+  const sc=$('#main').scrollTop;render();$('#main').scrollTop=sc})};
+
+/* ---------- command palette ---------- */
+function paletteCommands(){
+  const c=[];
+  NAV.forEach(n=>c.push({g:'Go to',t:n.name,k:n.id,run:()=>go(n.path)}));
+  for(const e of Object.values(REG.entities))c.push({g:'Create',t:'New '+e.label.toLowerCase(),k:'create add new '+e.label,run:()=>entityForm(e)});
+  c.push({g:'Actions',t:'Toggle theme',k:'dark light theme',run:toggleTheme});
+  c.push({g:'Actions',t:'Start an AI conversation',k:'ai chat ask',run:()=>go('/ai')});
+  c.push({g:'Actions',t:'Open analytics',k:'charts stats',run:()=>go('/analytics')});
+  c.push({g:'Actions',t:'Open settings',k:'preferences profile',run:()=>go('/settings')});
+  return c;
+}
+function openPalette(pre){
+  if($('#pal'))return;
+  const cmds=paletteCommands();let sel=0,items=[];
+  const close=modal(`<div class="pbox" style="width:100%"><input id="pq" placeholder="Type a command or search your records…" autocomplete="off"><div class="pres" id="pr"></div></div>`,(m)=>{
+    m.parentElement.id='pal';m.style.cssText='background:none;border:0;padding:0;box-shadow:none;width:min(620px,100%)';
+    const q=$('#pq',m),pr=$('#pr',m);if(typeof pre==='string')q.value=pre;q.focus();
+    const draw=()=>{
+      const s=q.value.trim().toLowerCase();items=[];
+      const cm=cmds.filter(c=>!s||(c.t+' '+c.k).toLowerCase().includes(s)).slice(0,s?8:12);
+      const rec=s?Search.run(s,10).map(r=>({g:'Records',t:r.entity.title(r.rec)||r.entity.label,h:r.entity.label+' · '+r.mod.name,run:()=>{if(GTYPES[r.entity.col])return openRecord(r.entity.col,r.rec.id);go(r.mod.path);modTab[r.mod.id]=r.entity.col;if(curPath()===r.mod.path)render();setTimeout(()=>entityForm(r.entity,r.rec),50)}})):[];
+      items=[...cm.map(c=>({...c,h:c.g})),...rec];
+      sel=Math.min(sel,Math.max(items.length-1,0));
+      let last='';pr.innerHTML=items.length?items.map((it,i)=>{const g=it.g!==last?`<div class="pg">${esc(it.g)}</div>`:'';last=it.g;return g+`<div class="pi ${i===sel?'sel':''}" data-i="${i}"><span>${esc(it.t)}</span><span class="h">${esc(it.h&&it.h!==it.g?it.h:'')}</span></div>`}).join(''):`<div class="empty" style="border:0">No matches</div>`;
+      const se=$('.sel',pr);se&&se.scrollIntoView({block:'nearest'});
+    };
+    const run=i=>{const it=items[i];if(!it)return;close();it.run()};
+    q.oninput=()=>{sel=0;draw()};
+    q.onkeydown=e=>{
+      if(e.key==='ArrowDown'){e.preventDefault();sel=(sel+1)%Math.max(items.length,1);draw()}
+      else if(e.key==='ArrowUp'){e.preventDefault();sel=(sel-1+items.length)%Math.max(items.length,1);draw()}
+      else if(e.key==='Enter'){e.preventDefault();run(sel)}
+    };
+    pr.onclick=e=>{const p=e.target.closest('.pi');p&&run(+p.dataset.i)};
+    pr.onmousemove=e=>{const p=e.target.closest('.pi');if(p&&+p.dataset.i!==sel){sel=+p.dataset.i;pr.querySelectorAll('.pi').forEach((x,i)=>x.classList.toggle('sel',i===sel))}};
+    draw();
+  });
+}
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#pal')?$('#pal').remove():openPalette()}
+});
+
+/* ---------- more chart kit ---------- */
+Charts.doughnut=(data,{size=150,center=''}={})=>{ // [{label,value,color}]
+  const tot=data.reduce((a,d)=>a+d.value,0);if(!tot)return null;
+  const r=42,C=2*Math.PI*r;let off=0;
+  const seg=data.filter(d=>d.value>0).map(d=>{const len=d.value/tot*C,el=`<circle r="${r}" cx="60" cy="60" fill="none" stroke="${d.color}" stroke-width="16" stroke-dasharray="${len-1.5} ${C-len+1.5}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${esc(d.label)}: ${d.value} (${Math.round(d.value/tot*100)}%)</title></circle>`;off+=len;return el}).join('');
+  return `<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><svg viewBox="0 0 120 120" width="${size}" height="${size}" style="flex:none"><circle r="${r}" cx="60" cy="60" fill="none" stroke="var(--surf2)" stroke-width="16"/>${seg}<text x="60" y="64" text-anchor="middle" fill="var(--txt)" font-size="17" font-weight="700">${center||tot}</text></svg><div class="legend" style="flex-direction:column;gap:6px;margin:0">${data.map(d=>`<span><i style="background:${d.color}"></i>${esc(d.label)} <b style="color:var(--txt)">${d.value}</b></span>`).join('')}</div></div>`;
+};
+Charts.heat=(counts,weeks=16)=>{ // counts:{YYYY-MM-DD:n}
+  const cell=13,gap=3,end=new Date();end.setHours(0,0,0,0);const start=new Date(end);start.setDate(start.getDate()-(weeks*7-1)-((start.getDay()+6)%7)+0);
+  const mx=Math.max(1,...Object.values(counts));let out='';const d=new Date(start);let col=0;
+  while(d<=end){const wd=(d.getDay()+6)%7;const k=dkey(d),n=counts[k]||0;
+    out+=`<rect x="${col*(cell+gap)}" y="${wd*(cell+gap)}" width="${cell}" height="${cell}" rx="3" fill="${n?'var(--vio)':'var(--surf2)'}" opacity="${n?(0.3+0.7*n/mx).toFixed(2):1}"><title>${k}: ${n}</title></rect>`;
+    if(wd===6)col++;d.setDate(d.getDate()+1)}
+  const w=(col+1)*(cell+gap);return `<div class="tw"><svg viewBox="0 0 ${w} ${7*(cell+gap)}" style="min-width:${Math.min(w,300)}px;width:100%;max-width:${w*1.4}px">${out}</svg></div>`;
+};
+Charts.hbars=(data,{max=null,fmt=v=>v}={})=>{ // [{label,value}]
+  if(!data.length)return null;const mx=max??Math.max(...data.map(d=>d.value),1);
+  return data.map(d=>`<div class="hb"><span class="l" title="${esc(d.label)}">${esc(d.label)}</span><span class="b"><i style="width:${Math.max(2,d.value/mx*100)}%"></i></span><span class="v">${fmt(d.value)}</span></div>`).join('');
+};
+const PAL=['#c23a68','#7b5bd8','#b9a9ea','#4fb88a','#e0a24a','#5aa9e6','#e0566b','#8f879c'];
+Charts.radar=(labels,vals,{min=60,max=100,pass=null}={})=>{
+  if(labels.length<3||vals.every(v=>v==null))return null;const n=labels.length,cx=130,cy=120,R=82;
+  const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n,r=R*Math.max(0,Math.min(1,(v-min)/(max-min)));return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+  const ring=f=>labels.map((_,i)=>pt(i,min+(max-min)*f).map(x=>x.toFixed(1)).join(',')).join(' ');
+  const poly=vals.map((v,i)=>pt(i,v??min).map(x=>x.toFixed(1)).join(',')).join(' ');
+  return `<svg viewBox="0 0 260 240" class="chart" style="height:230px">${[.25,.5,.75,1].map(f=>`<polygon points="${ring(f)}" fill="none" stroke="var(--line)"/>`).join('')}${pass!=null?`<polygon points="${ring((pass-min)/(max-min))}" fill="none" stroke="var(--warn)" stroke-dasharray="3 3"/>`:''}${labels.map((l,i)=>{const[x,y]=pt(i,max+(max-min)*.17);return `<text class="bar-lab" x="${x}" y="${y+3}" text-anchor="middle">${esc(l.slice(0,6))}</text>`}).join('')}<polygon points="${poly}" fill="rgba(163,38,79,.28)" stroke="var(--bur2)" stroke-width="2"/>${vals.map((v,i)=>{const[x,y]=pt(i,v??min);return `<circle cx="${x}" cy="${y}" r="3.5" fill="var(--lav)"><title>${esc(labels[i])}: ${v??'—'}</title></circle>`}).join('')}</svg>`;
+};
+
+/* ============================================================
+   RECALLFORGE
+   ============================================================ */
+const RF={tab:'lib',set:null,q:'',run:null,quiz:null,qsel:null};
+const cardState=c=>{const n=(c.right||0)+(c.wrong||0);if(!n&&!(c.reps>0))return'new';if(n>=2&&(c.wrong||0)/n>=.5)return'difficult';if((c.interval||0)>=21)return'mastered';return'learning'};
+const isDue=c=>!c.due||c.due<=today();
+const setCards=id=>DB.list('flashcards').filter(c=>c.setId===id);
+const setName=id=>(DB.get('studySets',id)||{}).title||'(deleted set)';
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const STOP=new Set('the a an of to in and or is are was were be it its on for with as by at from that this which'.split(' '));
+function schedule(c,rating){ // rating: miss | hard | good | easy  (SM-2 style, kept simple and transparent)
+  let ease=c.ease||2.5,iv=c.interval||0,reps=c.reps||0,right=c.right||0,wrong=c.wrong||0;
+  if(rating==='miss'){wrong++;ease=Math.max(1.3,ease-.2);iv=0;reps=0}
+  else{right++;reps++;
+    if(rating==='hard'){ease=Math.max(1.3,ease-.15);iv=Math.max(1,Math.round((iv||1)*1.2))}
+    else if(rating==='good'){iv=reps===1?1:reps===2?3:Math.round(iv*ease)}
+    else{ease+=.15;iv=reps===1?3:Math.round(Math.max(iv,1)*ease*1.3)}}
+  return{ease:+ease.toFixed(2),interval:iv,reps,right,wrong,due:addDays(today(),iv),diff:rating==='miss'||rating==='hard'?'hard':rating==='easy'?'easy':'medium',lastSeen:now()};
+}
+function rfScope(scope){
+  let c=DB.list('flashcards');
+  if(scope==='due')c=c.filter(isDue);else if(scope==='fav')c=c.filter(x=>x.fav);else if(scope==='hard')c=c.filter(x=>cardState(x)==='difficult');
+  else if(scope.startsWith('set:'))c=c.filter(x=>x.setId===scope.slice(4));
+  return c;
+}
+function renderRecall(el){
+  const tabs=[['lib','Library'],['review','Flashcards'],['quiz','Quiz'],['stats','Analytics']];
+  const due=DB.list('flashcards').filter(isDue).length;
+  el.innerHTML=`<div class="ph"><div><h1>RecallForge</h1><p>Active recall with spaced repetition. ${due?`<b style="color:var(--lav)">${due} card${due>1?'s':''} due for review.</b>`:'Nothing due right now.'}</p></div></div>
+   <div class="tabs">${tabs.map(([k,n])=>`<button class="tab ${RF.tab===k?'on':''}" data-rt="${k}">${n}</button>`).join('')}</div><div id="rfb"></div>`;
+  el.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{RF.tab=b.dataset.rt;renderRecall(el)});
+  const b=$('#rfb',el);({lib:rfLib,review:rfReview,quiz:rfQuiz,stats:rfStats})[RF.tab](b,el);
+}
+/* ----- library ----- */
+function rfLib(b,root){
+  const sets=DB.list('studySets');
+  if(RF.set&&!DB.get('studySets',RF.set))RF.set=null;
+  if(RF.set){
+    const st=DB.get('studySets',RF.set),cards=setCards(st.id);
+    const q=norm(RF.q);const shown=q?cards.filter(c=>norm(c.front+' '+c.back).includes(q)):cards;
+    b.innerHTML=`<div class="ph" style="margin-bottom:10px"><button class="btn sm" id="back">← All sets</button><div><b style="font-size:17px">${esc(st.title)}</b> <span class="mut small">${esc(st.topic||'')} ${st.subjectId&&DB.get('subjects',st.subjectId)?'· '+esc(DB.get('subjects',st.subjectId).name):''}</span></div><div class="sp"></div>
+      <button class="btn sm" data-edit="studySets:${st.id}">Edit set</button><button class="btn sm" id="ste">Study</button><button class="btn sm" id="stq">Quiz</button><button class="btn pri sm" data-new="flashcards">+ Card</button></div>
+      ${st.notes?`<div class="card" style="margin-bottom:12px"><h3>Lesson notes</h3><div style="white-space:pre-wrap">${esc(st.notes)}</div></div>`:''}
+      <div class="inl" style="margin-bottom:10px"><input id="cq" class="gin" style="width:240px;text-align:left" placeholder="Search cards…" value="${esc(RF.q)}"></div>
+      ${cards.length?`<div class="card tw"><table><thead><tr><th></th><th>Question</th><th>Answer</th><th>Status</th><th></th></tr></thead><tbody>${shown.map(c=>`<tr><td><button class="btn sm" data-fav="${c.id}" title="Favorite">${c.fav?'★':'☆'}</button></td><td>${esc(c.front)}</td><td>${esc(c.back)}</td><td><span class="pill ${({mastered:'ok',difficult:'hi',learning:'vi',new:''})[cardState(c)]}">${cardState(c)}</span></td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-edit="flashcards:${c.id}">Edit</button> <button class="btn sm danger" data-del="flashcards:${c.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan=5 class="mut">No cards match.</td></tr>'}</tbody></table></div>`:empty('No cards in this set','Add question-and-answer cards to start studying.',`<button class="btn pri" data-new="flashcards">Add a card</button>`)}`;
+    $('#back',b).onclick=()=>{RF.set=null;RF.q='';renderRecall(root)};
+    $('#ste',b).onclick=()=>{RF.tab='review';RF.run={scope:'set:'+st.id,pre:true};renderRecall(root)};
+    $('#stq',b).onclick=()=>{RF.tab='quiz';RF.qsel=[st.id];renderRecall(root)};
+    $('#cq',b).oninput=e=>{RF.q=e.target.value;const p=e.target.selectionStart;rfLib(b,root);const n=$('#cq',b);n.focus();n.setSelectionRange(p,p)};
+    b.querySelectorAll('[data-fav]').forEach(x=>x.onclick=()=>{const c=DB.get('flashcards',x.dataset.fav);DB.quiet('flashcards',c.id,{fav:!c.fav});rfLib(b,root)});
+    b.querySelectorAll('[data-new]').forEach(x=>x.onclick=e=>{e.stopPropagation();entityForm({...REG.entities.flashcards,fields:REG.entities.flashcards.fields.map(f=>f.key==='setId'?{...f,def:st.id}:f)})});
+    bindEntityActions2(b);
+    return;
+  }
+  const q=norm(RF.q);
+  const shown=q?sets.filter(s=>norm(s.title+' '+s.topic+' '+s.notes).includes(q)||setCards(s.id).some(c=>norm(c.front+' '+c.back).includes(q))):sets;
+  b.innerHTML=`<div class="ph" style="margin-bottom:12px"><input id="cq" class="gin" style="width:260px;text-align:left" placeholder="Search sets, notes and cards…" value="${esc(RF.q)}"><div class="sp"></div><button class="btn pri sm" data-new="studySets">+ New study set</button></div>`+
+   (sets.length?`<div class="grid">${shown.map(s=>{const cs=setCards(s.id),m=cs.filter(c=>cardState(c)==='mastered').length,d=cs.filter(isDue).length,sub=DB.get('subjects',s.subjectId);
+     return `<section class="card" style="cursor:pointer" data-open="${s.id}"><h3>${esc(sub?sub.name:'No subject')}<span class="sp"></span>${d?`<span class="pill vi">${d} due</span>`:''}</h3><div style="font-size:16px;font-weight:600">${esc(s.title)}</div><div class="mut small">${esc(s.topic||'')}</div><div class="mut small" style="margin-top:8px">${cs.length} card${cs.length===1?'':'s'} · ${m} mastered</div><div class="bar"><i style="width:${cs.length?m/cs.length*100:0}%"></i></div></section>`}).join('')||'<div class="mut">No matches.</div>'}</div>`
+   :empty('Create your first study set','A study set groups flashcards and notes for one lesson or topic.',`<button class="btn pri" data-new="studySets">New study set</button>`))+
+   rfRecommend();
+  $('#cq',b).oninput=e=>{RF.q=e.target.value;const p=e.target.selectionStart;rfLib(b,root);const n=$('#cq',b);n.focus();n.setSelectionRange(p,p)};
+  b.querySelectorAll('[data-open]').forEach(x=>x.onclick=()=>{RF.set=x.dataset.open;RF.q='';renderRecall(root)});
+  bindEntityActions2(b);
+}
+function bindEntityActions2(b){b.querySelectorAll('[data-new]').forEach(x=>{if(!x.onclick)x.onclick=()=>entityForm(REG.entities[x.dataset.new])});b.querySelectorAll('[data-edit],[data-del]').forEach(x=>x.onclick=e=>{e.stopPropagation();const [c,id]=(x.dataset.edit||x.dataset.del).split(':');const ent=REG.entities[c],rec=DB.get(c,id);x.dataset.edit?entityForm(ent,rec):del(ent,rec)})}
+function rfRecommend(){
+  const bySet={};for(const c of DB.list('flashcards')){const k=c.setId;const st=cardState(c);if(isDue(c)||st==='difficult'){(bySet[k]=bySet[k]||{due:0,hard:0}).due+=isDue(c)?1:0;bySet[k].hard+=st==='difficult'?1:0}}
+  const rows=Object.entries(bySet).filter(([k])=>DB.get('studySets',k)).sort((a,b)=>(b[1].hard*2+b[1].due)-(a[1].hard*2+a[1].due)).slice(0,5);
+  return rows.length?`<div class="card" style="margin-top:16px"><h3>Recommended to review</h3><div class="list">${rows.map(([k,v])=>`<div class="row"><div class="t">${esc(setName(k))}</div>${v.hard?`<span class="pill hi">${v.hard} difficult</span>`:''}<span class="pill vi">${v.due} due</span></div>`).join('')}</div><div class="note">Ranked by difficult cards first, then cards that are due.</div></div>`:'';
+}
+/* ----- flashcard review ----- */
+function rfReview(b,root){
+  const R=RF.run;
+  if(!R||R.pre||!R.queue){
+    const sets=DB.list('studySets'),cur=(R&&R.scope)||'due';
+    const opts=[['due','Due for review'],['all','All cards'],['fav','Favorites'],['hard','Difficult cards'],...sets.map(s=>['set:'+s.id,'Set: '+s.title])];
+    b.innerHTML=`<div class="card" style="max-width:520px"><h3>Start a flashcard session</h3>
+      <div class="f"><label>Cards</label><select id="sc">${opts.map(([v,n])=>`<option value="${v}" ${v===cur?'selected':''}>${esc(n)} (${rfScope(v).length})</option>`).join('')}</select></div>
+      <div class="f"><label>Maximum cards this session</label><input id="sn" value="${(R&&R.n)||20}"></div>
+      <div class="f"><label><input type="checkbox" id="ss" checked style="width:auto"> Randomize order</label></div>
+      <button class="btn pri" id="go">Start</button><div class="note">Rate each card after flipping it. Missed cards come back at the end of the session; the rest are scheduled for later review.</div></div>`;
+    $('#sc',b).onchange=e=>{RF.run={scope:e.target.value,pre:true,n:$('#sn',b).value};rfReview(b,root)};
+    $('#go',b).onclick=()=>{let c=rfScope($('#sc',b).value);if(!c.length)return toast('No cards in that selection');const n=Math.max(1,Math.min(200,parseInt($('#sn',b).value)||20));
+      if($('#ss',b).checked)c=shuffle(c);else c=[...c].sort((a,b)=>(a.due||'').localeCompare(b.due||''));
+      RF.run={scope:$('#sc',b).value,queue:c.slice(0,n).map(x=>x.id),idx:0,flip:false,right:0,wrong:0,seen:0,t0:Date.now(),missed:[],total:Math.min(n,c.length)};rfReview(b,root)};
+    return;
+  }
+  if(R.idx>=R.queue.length){ // summary
+    const dur=Math.round((Date.now()-R.t0)/1000);
+    if(!R.saved){R.saved=1;DB.add('quizSessions',{kind:'flashcards',at:now(),total:R.seen,correct:R.right,durationSec:dur,setIds:[...new Set(R.queue.map(id=>(DB.get('flashcards',id)||{}).setId))],missed:R.missed},true)}
+    b.innerHTML=`<div class="card" style="max-width:520px;text-align:center"><h3>Session complete</h3><div class="big">${R.seen?Math.round(R.right/R.seen*100):0}%</div><div class="mut">${R.right} remembered · ${R.wrong} missed · ${Math.floor(dur/60)}m ${dur%60}s</div><div style="margin-top:14px"><button class="btn pri" id="again">New session</button></div></div>`;
+    $('#again',b).onclick=()=>{RF.run=null;rfReview(b,root)};return;
+  }
+  const c=DB.get('flashcards',R.queue[R.idx]);if(!c){R.idx++;return rfReview(b,root)}
+  b.innerHTML=`<div class="mut small" style="text-align:center;margin-bottom:10px">Card ${R.idx+1} of ${R.queue.length} · ${esc(setName(c.setId))} · <span class="pill">${cardState(c)}</span></div>
+   <div class="fcw"><div class="fci ${R.flip?'flip':''}" id="fci"><div class="fcf"><small>Question</small>${esc(c.front)}</div><div class="fcf back"><small>Answer</small>${esc(c.back)}${c.explanation?`<div class="mut small" style="margin-top:12px">${esc(c.explanation)}</div>`:''}</div></div></div>
+   <div class="rate">${R.flip?`<button class="btn danger" data-r="miss">✗ Missed <span class="kbd">1</span></button><button class="btn" data-r="hard">Hard <span class="kbd">2</span></button><button class="btn" data-r="good">Good <span class="kbd">3</span></button><button class="btn pri" data-r="easy">Easy <span class="kbd">4</span></button>`:`<button class="btn pri" id="flip">Show answer <span class="kbd">Space</span></button>`}<button class="btn" id="fv" title="Favorite">${c.fav?'★':'☆'}</button></div>
+   <div style="text-align:center;margin-top:12px"><button class="btn sm" id="quit">End session</button></div>`;
+  const flip=()=>{R.flip=!R.flip;rfReview(b,root)};
+  $('#fci',b).onclick=flip;const f=$('#flip',b);if(f)f.onclick=flip;
+  $('#fv',b).onclick=()=>{DB.quiet('flashcards',c.id,{fav:!c.fav});rfReview(b,root)};
+  $('#quit',b).onclick=()=>{R.idx=R.queue.length;rfReview(b,root)};
+  const rate=r=>{DB.quiet('flashcards',c.id,schedule(c,r));R.seen++;if(r==='miss'){R.wrong++;R.missed.push(c.id);R.queue.push(c.id)}else R.right++;R.idx++;R.flip=false;rfReview(b,root)};
+  b.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>rate(x.dataset.r));
+  RF.key=e=>{if(!$('#rfb')||RF.tab!=='review'||!RF.run||!RF.run.queue||document.activeElement.matches('input,textarea,select'))return;
+    if(e.code==='Space'){e.preventDefault();flip()}else if(R.flip&&'1234'.includes(e.key))rate(['miss','hard','good','easy'][+e.key-1])};
+}
+document.addEventListener('keydown',e=>RF.key&&RF.key(e));
+/* ----- quiz ----- */
+function genQuiz(cards,types,n){
+  const pool=shuffle(cards).slice(0,n),backs=[...new Set(cards.map(c=>c.back))];
+  return pool.map(c=>{let t=types[Math.floor(Math.random()*types.length)];
+    if(t==='mc'&&backs.length<4)t=types.includes('id')?'id':'sa';
+    if(t==='tf'&&backs.length<2)t='id';
+    if(t==='mc'){const wrong=shuffle(backs.filter(x=>x!==c.back)).slice(0,3);return{id:c.id,t,prompt:c.front,options:shuffle([c.back,...wrong]),answer:c.back,exp:c.explanation}}
+    if(t==='tf'){const truth=Math.random()<.5,shown=truth?c.back:shuffle(backs.filter(x=>x!==c.back))[0];return{id:c.id,t,prompt:c.front,shown,answer:truth,exp:c.explanation||('Correct answer: '+c.back)}}
+    return{id:c.id,t,prompt:c.front,answer:c.back,exp:c.explanation};});
+}
+function gradeText(user,answer,t){
+  const u=norm(user),a=norm(answer);if(!u)return false;if(u===a)return true;
+  if(t==='id')return a.length>3&&(u.includes(a)&&u.length<a.length*1.6||a.includes(u)&&u.length>=a.length*.85);
+  const ak=a.split(' ').filter(w=>w.length>2&&!STOP.has(w));if(!ak.length)return false;const us=new Set(u.split(' '));
+  return ak.filter(w=>us.has(w)).length/ak.length>=.6;
+}
+function rfQuiz(b,root){
+  const Q=RF.quiz;
+  if(!Q){
+    const sets=DB.list('studySets'),sel=RF.qsel||sets.map(s=>s.id);
+    const hist=DB.list('quizSessions').filter(x=>x.kind==='quiz').slice(-6).reverse();
+    b.innerHTML=`<div class="cols2"><div class="card"><h3>Generate a quiz</h3>${sets.length?`
+      <div class="f"><label>Study sets</label>${sets.map(s=>`<label style="color:var(--txt);font-size:13px"><input type="checkbox" class="qs" value="${s.id}" ${sel.includes(s.id)?'checked':''} style="width:auto"> ${esc(s.title)} <span class="mut">(${setCards(s.id).length})</span></label>`).join('')}</div>
+      <div class="f"><label>Question types</label><div class="chips">${[['mc','Multiple choice'],['tf','True / false'],['id','Identification'],['sa','Short answer']].map(([k,n])=>`<label class="chip"><input type="checkbox" class="qt" value="${k}" checked style="width:auto"> ${n}</label>`).join('')}</div></div>
+      <div class="f"><label>Number of questions</label><input id="qn" value="10"></div><button class="btn pri" id="qgo">Start quiz</button><div class="note">Questions are made from your flashcards: the front is the question and the back is the answer. Multiple choice needs at least 4 different answers across the selected sets.</div>`:empty('No study sets yet','Create a set with a few cards first.')}</div>
+     <div class="card"><h3>Quiz history</h3>${hist.length?`<div class="list">${hist.map(h=>`<div class="row"><div class="t">${fmtDate(dkey(h.at))} · ${h.total} questions</div><span class="pill ${h.correct/h.total>=.8?'ok':h.correct/h.total>=.5?'md':'hi'}">${Math.round(h.correct/h.total*100)}%</span></div>`).join('')}</div>`:empty('No quizzes taken','Your scores will appear here.')}</div></div>`;
+    const go=$('#qgo',b);if(go)go.onclick=()=>{
+      const ids=[...b.querySelectorAll('.qs:checked')].map(x=>x.value),ty=[...b.querySelectorAll('.qt:checked')].map(x=>x.value);
+      if(!ids.length||!ty.length)return toast('Pick at least one set and one question type');
+      const cards=DB.list('flashcards').filter(c=>ids.includes(c.setId));if(!cards.length)return toast('Those sets have no cards');
+      const n=Math.max(1,Math.min(100,parseInt($('#qn',b).value)||10));
+      RF.qsel=ids;RF.quiz={qs:genQuiz(cards,ty,n),i:0,res:[],t0:Date.now(),ids,shown:false};rfQuiz(b,root)};
+    return;
+  }
+  if(Q.i>=Q.qs.length){ // results
+    const ok=Q.res.filter(r=>r.ok).length,dur=Math.round((Date.now()-Q.t0)/1000);
+    if(!Q.saved){Q.saved=1;const missed=Q.res.filter(r=>!r.ok).map(r=>r.q.id);
+      Q.res.forEach(r=>{const c=DB.get('flashcards',r.q.id);if(c)DB.quiet('flashcards',c.id,{right:(c.right||0)+(r.ok?1:0),wrong:(c.wrong||0)+(r.ok?0:1)})});
+      DB.add('quizSessions',{kind:'quiz',at:now(),total:Q.qs.length,correct:ok,durationSec:dur,setIds:Q.ids,missed},true)}
+    b.innerHTML=`<div class="card" style="max-width:720px"><h3>Results</h3><div class="big">${ok} / ${Q.qs.length}</div><div class="mut">${Math.round(ok/Q.qs.length*100)}% · ${Math.floor(dur/60)}m ${dur%60}s</div>
+      <div style="margin-top:14px">${Q.res.map((r,i)=>`<div class="row" style="align-items:flex-start;border-bottom:1px solid var(--line);border-radius:0"><span class="pill ${r.ok?'ok':'hi'}">${r.ok?'✓':'✗'}</span><div class="t" style="white-space:normal"><b>${i+1}. ${esc(r.q.prompt)}</b><div class="small mut">Your answer: ${esc(r.user)}</div>${r.ok?'':`<div class="small">Correct answer: <b>${esc(r.q.t==='tf'?(r.q.answer?'True':'False'):r.q.answer)}</b></div>`}${r.q.exp?`<div class="small mut">${esc(r.q.exp)}</div>`:''}</div></div>`).join('')}</div>
+      <div style="margin-top:14px"><button class="btn pri" id="qnew">New quiz</button></div></div>`;
+    $('#qnew',b).onclick=()=>{RF.quiz=null;rfQuiz(b,root)};return;
+  }
+  const q=Q.qs[Q.i];
+  const done=(user,ok)=>{Q.res.push({q,user,ok});Q.i++;Q.shown=false;rfQuiz(b,root)};
+  const head=`<div class="mut small" style="margin-bottom:8px">Question ${Q.i+1} of ${Q.qs.length} · ${({mc:'Multiple choice',tf:'True or false',id:'Identification',sa:'Short answer'})[q.t]}</div><div class="bar" style="margin:0 0 16px"><i style="width:${Q.i/Q.qs.length*100}%"></i></div>`;
+  let body='';
+  if(q.t==='mc')body=q.options.map((o,i)=>`<button class="opt" data-o="${i}">${esc(o)}</button>`).join('');
+  else if(q.t==='tf')body=`<div style="padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px"><div class="mut small">Statement: the answer is</div><div style="font-size:17px">${esc(q.shown)}</div></div><button class="opt" data-tf="1">True</button><button class="opt" data-tf="0">False</button>`;
+  else if(q.t==='id')body=`<div class="f"><input id="ua" autocomplete="off" placeholder="Type your answer"></div>`;
+  else body=`<div class="f"><textarea id="ua" placeholder="Write your answer in your own words"></textarea></div>`;
+  b.innerHTML=`<div class="card" style="max-width:680px">${head}<div style="font-size:18px;margin-bottom:14px;white-space:pre-wrap">${esc(q.prompt)}</div>${body}<div id="qfb"></div>${(q.t==='id'||q.t==='sa')?'<button class="btn pri" id="sub">Check answer</button>':''}</div>`;
+  if(q.t==='mc')b.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{b.querySelectorAll('.opt').forEach((o,i)=>{o.disabled=true;if(q.options[i]===q.answer)o.classList.add('ok')});const ok=q.options[+x.dataset.o]===q.answer;if(!ok)x.classList.add('no');setTimeout(()=>done(q.options[+x.dataset.o],ok),900)});
+  if(q.t==='tf')b.querySelectorAll('[data-tf]').forEach(x=>x.onclick=()=>{const u=x.dataset.tf==='1',ok=u===q.answer;b.querySelectorAll('.opt').forEach(o=>o.disabled=true);x.classList.add(ok?'ok':'no');setTimeout(()=>done(u?'True':'False',ok),900)});
+  if(q.t==='id'||q.t==='sa'){const ua=$('#ua',b);ua.focus();
+    const sub=()=>{const u=ua.value.trim(),ok=gradeText(u,q.answer,q.t);ua.disabled=true;$('#sub',b).remove();
+      $('#qfb',b).innerHTML=`<div class="note" style="font-size:13px">Expected answer: <b style="color:var(--txt)">${esc(q.answer)}</b></div><div style="margin-top:8px" class="inl"><span class="pill ${ok?'ok':'hi'}">${ok?'Looks correct':'Does not match'}</span>${q.t==='sa'?`<button class="btn sm" id="ovr">Mark as ${ok?'incorrect':'correct'}</button>`:''}<button class="btn pri sm" id="nx">Next</button></div>`;
+      let fin=ok;const o=$('#ovr',b);if(o)o.onclick=()=>{fin=!fin;o.textContent='Mark as '+(fin?'incorrect':'correct');$('#qfb .pill',b).className='pill '+(fin?'ok':'hi');$('#qfb .pill',b).textContent=fin?'Marked correct':'Marked incorrect'};
+      $('#nx',b).onclick=()=>done(u||'(blank)',fin)};
+    $('#sub',b).onclick=sub;if(q.t==='id')ua.onkeydown=e=>{if(e.key==='Enter'&&!ua.disabled)sub()}}
+}
+/* ----- analytics registered as metrics ----- */
+function rfStats(b){Analytics.renderModule(b,'recallforge')}
+
+/* ============================================================
+   ANALYTICS — shared engine. Modules declare `metrics`;
+   the global page and every module's Analytics tab render from the same list.
+   ============================================================ */
+const Range={
+  key:'30',opts:[['7','Last 7 days'],['30','Last 30 days'],['90','Last 90 days'],['term','Current term'],['year','Current school year'],['all','All time']],
+  from(){
+    const t=new Date();t.setHours(0,0,0,0);
+    if(this.key==='all')return'0000-00-00';
+    if(/^\d+$/.test(this.key)){const d=new Date(t);d.setDate(d.getDate()-(+this.key-1));return dkey(d)}
+    const y=t.getMonth()>=5?t.getFullYear():t.getFullYear()-1;
+    if(this.key==='year')return y+'-06-01';
+    // approximate DepEd 3-term calendar: T1 Jun 1, T2 Sep 16, T3 Jan 1
+    const starts=[[y,5,1],[y,8,16],[y+1,0,1]].map(a=>dkey(new Date(a[0],a[1],a[2])));const td=dkey(t);
+    return starts.filter(s=>s<=td).pop();
+  },
+  label(){return(this.opts.find(o=>o[0]===this.key)||[])[1]},
+  has(iso){return dkey(iso)>=this.from()},
+};
+const byDay=(recs,get)=>{const m={};for(const r of recs){const v=get(r);if(!v)continue;const k=dkey(v);m[k]=(m[k]||0)+1}return m};
+const inR=recs=>recs.filter(r=>Range.has(r.createdAt||r.at));
+const grow=(recs)=>{ // cumulative count over time for range
+  const s=[...recs].sort((a,b)=>a.createdAt.localeCompare(b.createdAt));if(!s.length)return[];
+  const days={};s.forEach((r,i)=>days[dkey(r.createdAt)]=i+1);const keys=Object.keys(days).sort();
+  return keys.filter(k=>k>=Range.from()).map(k=>({label:k.slice(5),value:days[k]}));
+};
+const NOTENOUGH='Not enough data in this range yet.';
+const lineAuto=(d,h=150)=>{if(!d.length)return null;const v=d.map(x=>x.value),mx=Math.max(...v,1);return Charts.line(d,{min:0,max:mx<=1?2:mx,h})};
+const tokens=t=>String(t||'').split(/[,;/]+/).map(x=>x.trim()).filter(Boolean);
+
+const METRICS={
+gradelab:[
+ {id:'g_prog',title:'General average by term',run:(el)=>{const c=Charts.line(QS.map(q=>({label:q,value:Grade.termAvg(Grade.actual(),q)})).filter(x=>x.value!=null),{min:60,max:100});el.innerHTML=c||empty('No grades yet','Record term grades in GradeLab.')}},
+ {id:'g_cmp',title:'Subject comparison (final grade)',run:el=>{const c=Grade.actual(),g=Grade.set();const d=DB.list('subjects').map(s=>({label:s.name.slice(0,5),tip:s.name,value:Grade.final(c,s.id)||0,color:(Grade.final(c,s.id)||0)>=g.pass?'var(--vio)':'var(--bad)'}));el.innerHTML=Charts.bars(d,{min:60,max:100,line:g.pass,h:170})||empty('No grades yet','Subject finals appear after you record grades.')}},
+ {id:'g_radar',title:'Performance across subjects',run:el=>{const c=Grade.actual(),sb=DB.list('subjects');el.innerHTML=Charts.radar(sb.map(s=>s.name),sb.map(s=>Grade.final(c,s.id)),{pass:Grade.set().pass})||empty('Need 3+ graded subjects','The radar chart compares at least three subjects.')}},
+ {id:'g_dist',title:'Grade distribution',run:el=>{const c=Grade.actual(),g=Grade.set(),f=DB.list('subjects').map(s=>Grade.final(c,s.id)).filter(x=>x!=null);
+   el.innerHTML=Charts.doughnut([{label:`${g.award}+ (award range)`,value:f.filter(x=>x>=g.award).length,color:'#4fb88a'},{label:`${g.pass}–${g.award-1}`,value:f.filter(x=>x>=g.pass&&x<g.award).length,color:'#7b5bd8'},{label:`Below ${g.pass}`,value:f.filter(x=>x<g.pass).length,color:'#e0566b'}],{size:130})||empty('No grades yet','The distribution needs at least one subject final.')}},
+ {id:'g_target',title:'Target average',run:el=>{const g=Grade.set(),ge=Grade.general(Grade.actual());el.innerHTML=ge==null?empty('No grades yet','Record grades to track your target.'):`<div class="big">${ge}</div><div class="mut small">Target ${g.award} · ${ge>=g.award?'reached':(g.award-ge)+' to go'}</div><div class="bar"><i style="width:${Math.max(0,Math.min(100,(ge-60)/(g.award-60)*100))}%"></i></div>`}},
+ {id:'g_sim',title:'Actual vs simulated',run:el=>{if(!GL.sim){el.innerHTML=empty('No simulation running','Change a grade in the Simulator tab to compare it with your recorded grades.');return}
+   const a=Grade.actual(),sm=GL.sim,d=DB.list('subjects').map(s=>({s,a:Grade.final(a,s.id),m:Grade.final(sm,s.id)})).filter(x=>x.a!=null||x.m!=null);
+   el.innerHTML=Charts.hbars(d.map(x=>({label:x.s.name,value:x.m??0})),{max:100})+`<div class="note">Violet bars are simulated finals. Recorded general average: ${Grade.general(a)??'—'}, simulated: ${Grade.general(sm)??'—'}. Simulated data is never saved to your records.</div>`}},
+],
+recallforge:[
+ {id:'r_heat',title:'Study activity',span:2,run:el=>{const c={};DB.list('quizSessions').forEach(s=>{const k=dkey(s.at);c[k]=(c[k]||0)+s.total});el.innerHTML=Object.keys(c).length?Charts.heat(c)+'<div class="note">Cards reviewed or questions answered per day (last 16 weeks).</div>':empty('No study sessions yet','Finish a flashcard session or quiz to light this up.')}},
+ {id:'r_state',title:'Card mastery',run:el=>{const c=DB.list('flashcards'),n=s=>c.filter(x=>cardState(x)===s).length;el.innerHTML=Charts.doughnut([{label:'Mastered',value:n('mastered'),color:'#4fb88a'},{label:'Learning',value:n('learning'),color:'#7b5bd8'},{label:'Difficult',value:n('difficult'),color:'#e0566b'},{label:'New',value:n('new'),color:'#8f879c'}],{size:130})||empty('No flashcards','Create flashcards to see mastery.')}},
+ {id:'r_acc',title:'Quiz accuracy',run:el=>{const s=DB.list('quizSessions').filter(x=>x.kind==='quiz'&&Range.has(x.at));el.innerHTML=Charts.line(s.slice(-12).map(x=>({label:dkey(x.at).slice(5),value:Math.round(x.correct/x.total*100)})),{min:0,max:100})||empty('No quizzes in this range',NOTENOUGH)}},
+ {id:'r_subj',title:'Subject performance (card accuracy)',run:el=>{const m={};DB.list('flashcards').forEach(c=>{const st=DB.get('studySets',c.setId),n=(c.right||0)+(c.wrong||0);if(!n)return;const k=(st&&DB.get('subjects',st.subjectId)||{name:'No subject'}).name;(m[k]=m[k]||[0,0])[0]+=c.right||0;m[k][1]+=n});
+   el.innerHTML=Charts.hbars(Object.entries(m).map(([k,v])=>({label:k,value:Math.round(v[0]/v[1]*100)})),{max:100,fmt:v=>v+'%'})||empty('No answers recorded','Answer cards or quiz questions first.')}},
+ {id:'r_time',title:'Study time',run:el=>{const s=DB.list('quizSessions').filter(x=>Range.has(x.at)),m={};s.forEach(x=>{const k=dkey(x.at);m[k]=(m[k]||0)+x.durationSec/60});const d=Object.keys(m).sort().slice(-14).map(k=>({label:k.slice(8),tip:k,value:+m[k].toFixed(1)}));el.innerHTML=Charts.bars(d)||empty('No study time in this range',NOTENOUGH);if(d.length)el.innerHTML+=`<div class="note">Minutes per day · total ${Math.round(s.reduce((a,x)=>a+x.durationSec,0)/60)} min in range</div>`}},
+ {id:'r_missed',title:'Most frequently missed',run:el=>{const c=DB.list('flashcards').filter(x=>(x.wrong||0)>0).sort((a,b)=>b.wrong-a.wrong).slice(0,6);el.innerHTML=Charts.hbars(c.map(x=>({label:x.front,value:x.wrong})))||empty('Nothing missed yet','Missed cards and questions are listed here.')}},
+ {id:'r_prog',title:'Learning progress by set',run:el=>{const d=DB.list('studySets').map(s=>{const c=setCards(s.id);return{label:s.title,value:c.length?Math.round(c.filter(x=>cardState(x)==='mastered').length/c.length*100):0,n:c.length}}).filter(x=>x.n);el.innerHTML=Charts.hbars(d,{max:100,fmt:v=>v+'%'})||empty('No sets with cards','Mastered % per set appears here.')}},
+],
+classvault:[
+ {id:'c_status',title:'Assignment status',run:el=>{const c=Stats.assignmentCounts();el.innerHTML=Charts.doughnut([{label:'Completed',value:c.completed,color:'#4fb88a'},{label:'Ongoing',value:c.ongoing,color:'#7b5bd8'},{label:'Pending',value:c.pending,color:'#e0a24a'},{label:'Overdue',value:DB.list('assignments').filter(a=>a.status!=='completed'&&a.deadline&&daysUntil(a.deadline)<0).length,color:'#e0566b'}],{size:130})||empty('No assignments','Add assignments in ClassVault.')}},
+ {id:'c_timeline',title:'Deadline timeline (next 30 days)',span:2,run:el=>{const a=DB.list('assignments').filter(x=>x.deadline&&x.status!=='completed'&&daysUntil(x.deadline)>=-7&&daysUntil(x.deadline)<=30).sort((x,y)=>x.deadline.localeCompare(y.deadline));
+   el.innerHTML=a.length?`<div style="position:relative;padding-left:18px;border-left:2px solid var(--line)">${a.map(x=>{const d=daysUntil(x.deadline);return `<div style="position:relative;margin:0 0 12px"><i style="position:absolute;left:-25px;top:5px;width:10px;height:10px;border-radius:50%;background:${d<0?'var(--bad)':d<=2?'var(--warn)':'var(--vio)'}"></i><b>${esc(x.title)}</b> <span class="pill ${d<0?'hi':d<=2?'md':''}">${d<0?Math.abs(d)+'d overdue':d===0?'today':'in '+d+'d'}</span><div class="mut small">${fmtDate(x.deadline)}${x.subjectId&&DB.get('subjects',x.subjectId)?' · '+esc(DB.get('subjects',x.subjectId).name):''}</div></div>`}).join('')}</div>`:empty('No deadlines in range','Assignments due within 30 days (or up to a week overdue) appear here.')}},
+ {id:'c_subject',title:'Assignments by subject',run:el=>{const m={};DB.list('assignments').forEach(a=>{const k=(DB.get('subjects',a.subjectId)||{name:'No subject'}).name;m[k]=(m[k]||0)+1});el.innerHTML=Charts.hbars(Object.entries(m).map(([k,v])=>({label:k,value:v})))||empty('No assignments','Subject distribution appears here.')}},
+ {id:'c_prod',title:'Productivity (completed per week)',run:el=>{const m={};DB.list('assignments').filter(a=>a.status==='completed'&&Range.has(a.updatedAt)).forEach(a=>{const d=new Date(a.updatedAt);d.setDate(d.getDate()-((d.getDay()+6)%7));const k=dkey(d);m[k]=(m[k]||0)+1});const d=Object.keys(m).sort().map(k=>({label:k.slice(5),tip:'Week of '+k,value:m[k]}));el.innerHTML=Charts.bars(d)||empty('Nothing completed in range',NOTENOUGH)}},
+ {id:'c_files',title:'File library',run:el=>{const d=DB.list('documents'),m={};d.forEach(x=>{m[x.type||'other']=(m[x.type||'other']||0)+1});const sz=d.reduce((a,x)=>a+(x.size||0),0);el.innerHTML=d.length?Charts.hbars(Object.entries(m).map(([k,v])=>({label:k.toUpperCase(),value:v})))+`<div class="note">${d.length} file(s) · ${(sz/1048576).toFixed(1)} MB stored in this browser</div>`:empty('No files uploaded','Upload files in ClassVault.')}},
+ {id:'c_cat',title:'Document categories',run:el=>{const m={};DB.list('documents').forEach(x=>{const k=x.category||'Uncategorized';m[k]=(m[k]||0)+1});el.innerHTML=Charts.doughnut(Object.entries(m).map(([k,v],i)=>({label:k,value:v,color:PAL[i%PAL.length]})),{size:120})||empty('No documents','Categories appear after you tag files.')}},
+],
+codecrate:[
+ {id:'k_lang',title:'Language distribution',run:el=>{const m={};DB.list('snippets').forEach(x=>m[x.language]=(m[x.language]||0)+1);el.innerHTML=Charts.doughnut(Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,v],i)=>({label:k,value:v,color:PAL[i%PAL.length]})),{size:130})||empty('No snippets','Save snippets to see your language mix.')}},
+ {id:'k_growth',title:'Code library growth',run:el=>{const c=lineAuto(grow(DB.list('snippets')));el.innerHTML=c||empty('No snippets in range',NOTENOUGH)}},
+ {id:'k_proj',title:'Project progress',run:el=>{const m={Planning:0,Active:0,Paused:0,Completed:0};DB.list('projects').forEach(p=>m[p.status]=(m[p.status]||0)+1);el.innerHTML=Charts.doughnut([{label:'Planning',value:m.Planning,color:'#8f879c'},{label:'Active',value:m.Active,color:'#7b5bd8'},{label:'Paused',value:m.Paused,color:'#e0a24a'},{label:'Completed',value:m.Completed,color:'#4fb88a'}],{size:120})||empty('No projects','Create a project in CodeCrate.')}},
+ {id:'k_tech',title:'Technologies used',run:el=>{const m={};DB.list('projects').forEach(p=>tokens(p.technologies).forEach(t=>m[t]=(m[t]||0)+1));el.innerHTML=Charts.hbars(Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>({label:k,value:v})))||empty('No technologies listed','Add technologies to your projects.')}},
+ {id:'k_act',title:'Programming activity',span:2,run:el=>{const r=DB.list('activity').filter(a=>['snippets','projects','codeNotes'].includes(a.col)&&a.verb!=='deleted'&&Range.has(a.at)),m=byDay(r,a=>a.at);const d=Object.keys(m).sort().slice(-21).map(k=>({label:k.slice(8),tip:k,value:m[k]}));el.innerHTML=Charts.bars(d)||empty('No coding activity in range',NOTENOUGH)}},
+],
+};
+for(const [id,list] of Object.entries(METRICS))REG.mod(id).metrics=list;
+
+const Analytics={
+  bar(){return `<div class="inl" style="margin-bottom:14px"><span class="mut small">Date range</span><div class="seg">${Range.opts.map(([k,n])=>`<button data-rg="${k}" class="${Range.key===k?'on':''}">${({'7':'7 days','30':'30 days','90':'90 days',term:'This term',year:'School year',all:'All time'})[k]}</button>`).join('')}</div><span class="mut small">${esc(Range.label())}</span></div>`},
+  cards(el,mods){
+    el.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{Range.key=b.dataset.rg;render()});
+    for(const m of mods)for(const x of m.metrics||[]){
+      const sec=document.createElement('section');sec.className='card s'+(x.span||1);sec.innerHTML=`<h3>${esc(x.title)}</h3><div></div>`;
+      el.querySelector('.agrid').append(sec);try{x.run(sec.lastChild)}catch(e){console.error(e);sec.lastChild.innerHTML='<span class="err">This chart failed to render.</span>'}
+    }
+  },
+  renderModule(el,modId){el.innerHTML=this.bar()+'<div class="grid agrid"></div>';this.cards(el,[REG.mod(modId)])},
+  renderGlobal(el){
+    el.innerHTML=`<div class="ph"><div><h1>Analytics</h1><p>Every chart is computed from your own records.</p></div></div>`+this.bar()+`<div class="grid agrid"></div>`;
+    el.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{Range.key=b.dataset.rg;render()});
+    const g=el.querySelector('.agrid');
+    const add=(title,span,run)=>{const s=document.createElement('section');s.className='card s'+span;s.innerHTML=`<h3>${esc(title)}</h3><div></div>`;g.append(s);try{run(s.lastChild)}catch(e){console.error(e)}};
+    add('Overall academic performance',1,e=>METRICS.gradelab[4].run(e));
+    add('General average by term',1,e=>METRICS.gradelab[0].run(e));
+    add('Subject comparison',1,e=>METRICS.gradelab[1].run(e));
+    add('Study activity over time',2,e=>METRICS.recallforge[0].run(e));
+    add('Assignment completion',1,e=>METRICS.classvault[0].run(e));
+    add('Programming activity',2,e=>METRICS.codecrate[4].run(e));
+    add('Code library growth',1,e=>METRICS.codecrate[1].run(e));
+    add('Knowledge library growth',1,e=>{const all=[...DB.list('studySets'),...DB.list('flashcards'),...DB.list('codeNotes'),...DB.list('documents')];const c=lineAuto(grow(all));e.innerHTML=(c||empty('No items in range',NOTENOUGH))+(c?`<div class="note">Cumulative study sets, cards, code notes and documents (${all.length} total)</div>`:'')});
+    add('Monthly productivity',1,e=>{const m={};DB.list('activity').filter(a=>a.verb!=='deleted'&&Range.has(a.at)).forEach(a=>{const k=dkey(a.at).slice(0,7);m[k]=(m[k]||0)+1});const d=Object.keys(m).sort().slice(-8).map(k=>({label:k.slice(2),tip:k,value:m[k]}));e.innerHTML=Charts.bars(d)||empty('No activity in range',NOTENOUGH)});
+    g.insertAdjacentHTML('beforeend',`<div class="s3 mut small" style="margin-top:4px">More charts live in each module's own Analytics tab (GradeLab, RecallForge, ClassVault, CodeCrate).</div>`);
+  },
+};
+
+/* ============================================================
+   CLASSVAULT
+   ============================================================ */
+const addEntity=(modId,ent)=>{ent.module=modId;REG.entities[ent.col]=ent;REG.mod(modId).entities.push(ent)};
+const CATS=['Notes','Handout','Reviewer','Activity','Exam','Project','Reference','Other'];
+addEntity('classvault',{col:'folders',label:'Folder',plural:'Folders',title:r=>r.name,cols:1,fields:[{key:'name',label:'Folder name',type:'text',req:1}]});
+addEntity('classvault',{col:'documents',label:'File',plural:'Files',title:r=>r.name,cols:4,
+  fields:[{key:'name',label:'File name',type:'text',req:1},{key:'folderId',label:'Folder',type:'ref',to:'folders'},{key:'subjectId',label:'Subject',type:'ref',to:'subjects'},{key:'assignmentId',label:'Linked assignment',type:'ref',to:'assignments'},{key:'category',label:'Category',type:'select',options:CATS,def:'Notes'},{key:'tags',label:'Tags (comma separated)',type:'text'},{key:'schoolYear',label:'School year',type:'text'},{key:'gradeLevel',label:'Grade level',type:'text'},{key:'description',label:'Description',type:'textarea'}]});
+const CV={tab:'asg',a:{q:'',sub:'',st:'',pr:'',sort:'deadline'},f:{q:'',sub:'',ty:'',dt:'all',cat:'',sort:'date',folder:''},ar:{q:'',cat:''},open:null};
+const curSY=()=>{const t=new Date(),y=t.getMonth()>=5?t.getFullYear():t.getFullYear()-1;return y+'-'+(y+1)};
+const ext=n=>(String(n).split('.').pop()||'').toLowerCase();
+const fmtSize=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(0)+' KB':(b/1048576).toFixed(1)+' MB';
+const PRI={High:0,Medium:1,Low:2};
+function subjOpts(sel,all='All subjects'){return `<option value="">${all}</option>`+DB.list('subjects').map(s=>`<option value="${s.id}" ${s.id===sel?'selected':''}>${esc(s.name)}</option>`).join('')}
+function renderVault(el){
+  const tabs=[['asg','Assignments'],['files','Files'],['arch','Archive'],['dl','Deadlines'],['stats','Analytics']];
+  const over=DB.list('assignments').filter(a=>a.status!=='completed'&&a.deadline&&daysUntil(a.deadline)<0).length;
+  el.innerHTML=`<div class="ph"><div><h1>ClassVault</h1><p>Assignments, files and your academic archive. ${over?`<b style="color:var(--bad)">${over} overdue.</b>`:''}</p></div></div><div class="tabs">${tabs.map(([k,n])=>`<button class="tab ${CV.tab===k?'on':''}" data-vt="${k}">${n}</button>`).join('')}</div><div id="cvb"></div>`;
+  el.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{CV.tab=b.dataset.vt;renderVault(el)});
+  ({asg:cvAsg,files:cvFiles,arch:cvArch,dl:cvDeadlines,stats:b=>Analytics.renderModule(b,'classvault')})[CV.tab]($('#cvb',el),el);
+}
+function bindF(b,state,map,redraw){ // map: {elId:key}
+  for(const [id,key] of Object.entries(map)){const e=$('#'+id,b);if(!e)continue;e.oninput=e.onchange=()=>{state[key]=e.value;redraw()}}
+}
+/* ----- assignments ----- */
+function cvAsg(b,root){
+  const S=CV.a;
+  b.innerHTML=`<div class="inl" style="margin-bottom:12px"><input id="aq" class="gin" style="width:200px;text-align:left" placeholder="Search assignments…" value="${esc(S.q)}">
+   <select id="asub" class="btn">${subjOpts(S.sub)}</select><select id="ast" class="btn"><option value="">Any status</option>${['pending','ongoing','completed'].map(x=>`<option ${S.st===x?'selected':''}>${x}</option>`).join('')}</select>
+   <select id="apr" class="btn"><option value="">Any priority</option>${['High','Medium','Low'].map(x=>`<option ${S.pr===x?'selected':''}>${x}</option>`).join('')}</select>
+   <select id="aso" class="btn">${[['deadline','Sort: deadline'],['title','Sort: name'],['priority','Sort: priority'],['updated','Sort: recently updated']].map(([k,n])=>`<option value="${k}" ${S.sort===k?'selected':''}>${n}</option>`).join('')}</select><div class="sp" style="flex:1"></div><button class="btn pri sm" data-new="assignments">+ New assignment</button></div><div id="alist"></div>`;
+  const draw=()=>{
+    let r=DB.list('assignments').filter(a=>(!S.q||norm(a.title+' '+a.description).includes(norm(S.q)))&&(!S.sub||a.subjectId===S.sub)&&(!S.st||a.status===S.st)&&(!S.pr||a.priority===S.pr));
+    const cmp={deadline:(x,y)=>(x.deadline||'9999').localeCompare(y.deadline||'9999'),title:(x,y)=>x.title.localeCompare(y.title),priority:(x,y)=>PRI[x.priority]-PRI[y.priority],updated:(x,y)=>y.updatedAt.localeCompare(x.updatedAt)}[S.sort];r.sort(cmp);
+    const L=$('#alist',b);
+    if(!DB.list('assignments').length){L.innerHTML=empty('No assignments yet','Add what you need to do, with a deadline and priority.',`<button class="btn pri" data-new="assignments">Create assignment</button>`)}
+    else if(!r.length)L.innerHTML=empty('No assignments match','Try clearing a filter.');
+    else L.innerHTML=`<div class="card tw"><table><thead><tr><th></th><th>Assignment</th><th>Subject</th><th>Deadline</th><th>Priority</th><th></th></tr></thead><tbody>${r.map(a=>{const d=a.deadline?daysUntil(a.deadline):null,files=DB.list('documents').filter(x=>x.assignmentId===a.id),sub=DB.get('subjects',a.subjectId),ss=DB.get('studySets',a.studySetId);
+      return `<tr><td><button class="btn sm" data-cyc="${a.id}" title="Change status">${({pending:'○',ongoing:'◐',completed:'●'})[a.status]}</button></td><td><b ${a.status==='completed'?'style="text-decoration:line-through;color:var(--mut)"':''}>${esc(a.title)}</b>${a.description?`<div class="mut small" style="white-space:pre-wrap">${esc(a.description)}</div>`:''}${ss?`<div class="small"><a href="#/recallforge" data-ss="${ss.id}">Study set: ${esc(ss.title)}</a></div>`:''}${files.length?`<div class="small">${files.map(f=>`<a href="#" data-pv="${f.id}">📎 ${esc(f.name)}</a>`).join(' · ')}</div>`:''}</td><td>${sub?esc(sub.name):'<span class="mut">—</span>'}</td><td>${a.deadline?fmtDate(a.deadline)+(a.status!=='completed'?` <span class="pill ${d<0?'hi':d<=2?'md':''}">${d<0?Math.abs(d)+'d overdue':d===0?'today':d+'d'}</span>`:''):'<span class="mut">—</span>'}</td><td><span class="pill ${a.priority==='High'?'hi':a.priority==='Medium'?'md':''}">${esc(a.priority)}</span></td><td style="text-align:right;white-space:nowrap"><label class="btn sm" style="cursor:pointer">Attach<input type="file" multiple hidden data-att="${a.id}"></label> <button class="btn sm" data-edit="assignments:${a.id}">Edit</button> <button class="btn sm danger" data-del="assignments:${a.id}">Delete</button></td></tr>`}).join('')}</tbody></table></div>`;
+    bindEntityActions2(L);
+    L.querySelectorAll('[data-cyc]').forEach(x=>x.onclick=()=>{const a=DB.get('assignments',x.dataset.cyc);DB.update('assignments',a.id,{status:({pending:'ongoing',ongoing:'completed',completed:'pending'})[a.status]})});
+    L.querySelectorAll('[data-pv]').forEach(x=>x.onclick=e=>{e.preventDefault();previewDoc(x.dataset.pv)});
+    L.querySelectorAll('[data-ss]').forEach(x=>x.onclick=()=>{RF.set=x.dataset.ss;RF.tab='lib'});
+    L.querySelectorAll('[data-att]').forEach(x=>x.onchange=()=>uploadFiles([...x.files],{assignmentId:x.dataset.att,subjectId:(DB.get('assignments',x.dataset.att)||{}).subjectId||''}));
+  };
+  bindF(b,S,{aq:'q',asub:'sub',ast:'st',apr:'pr',aso:'sort'},draw);bindEntityActions2(b);draw();
+}
+/* ----- uploads, preview, download ----- */
+async function uploadFiles(files,extra={}){
+  let n=0;
+  for(const f of files){
+    try{const id=uid();await FS.put(id,f);DB.add('documents',{name:f.name,type:ext(f.name)||'file',mime:f.type,size:f.size,blobId:id,folderId:extra.folderId||'',subjectId:extra.subjectId||'',assignmentId:extra.assignmentId||'',category:'Notes',tags:'',description:'',schoolYear:curSY(),gradeLevel:'',archived:'No',...extra});n++}
+    catch(e){console.error(e);toast('Could not store "'+f.name+'": '+(e&&e.name==='QuotaExceededError'?'browser storage is full':'storage error'))}
+  }
+  if(n)toast(n+' file'+(n>1?'s':'')+' uploaded');
+}
+async function zipEntries(buf){
+  const v=new DataView(buf),u8=new Uint8Array(buf);let e=u8.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('not a zip');
+  let off=v.getUint32(e+16,true);const cnt=v.getUint16(e+10,true),out=[];
+  for(let i=0;i<cnt;i++){if(v.getUint32(off,true)!==0x02014b50)break;const m=v.getUint16(off+10,true),cs=v.getUint32(off+20,true),nl=v.getUint16(off+28,true),el=v.getUint16(off+30,true),cl=v.getUint16(off+32,true),lo=v.getUint32(off+42,true),name=new TextDecoder().decode(u8.subarray(off+46,off+46+nl));
+    out.push({name,m,cs,lo});off+=46+nl+el+cl}
+  const read=async en=>{const nl=v.getUint16(en.lo+26,true),el=v.getUint16(en.lo+28,true),st=en.lo+30+nl+el,data=u8.subarray(st,st+en.cs);if(en.m===0)return new TextDecoder().decode(data);
+    const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();w.write(data);w.close();return new Response(ds.readable).text()};
+  return{list:out,read};
+}
+const unxml=x=>x.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+async function extractText(blob,type){
+  type=type.toLowerCase();
+  if(['txt','md','csv','json','js','py','html','css','php','sql','java','cpp','c','pas','vb','xml','log'].includes(type))return blob.text();
+  if(!['docx','pptx','xlsx'].includes(type))return null;
+  const z=await zipEntries(await blob.arrayBuffer());
+  if(type==='docx'){const e=z.list.find(x=>x.name==='word/document.xml');if(!e)return null;const x=await z.read(e);return unxml(x.replace(/<\/w:p>/g,'\n').replace(/<w:tab\/>/g,'\t').replace(/<[^>]+>/g,'')).replace(/\n{3,}/g,'\n\n').trim()}
+  if(type==='pptx'){const sl=z.list.filter(x=>/^ppt\/slides\/slide\d+\.xml$/.test(x.name)).sort((a,b)=>parseInt(a.name.match(/\d+/))-parseInt(b.name.match(/\d+/)));let o='';for(const e of sl){const x=await z.read(e);o+=`--- Slide ${parseInt(e.name.match(/\d+/))} ---\n`+unxml(x.replace(/<\/a:p>/g,'\n').replace(/<[^>]+>/g,'')).trim()+'\n\n'}return o.trim()}
+  const e=z.list.find(x=>x.name==='xl/sharedStrings.xml');if(!e)return null;const x=await z.read(e);return unxml([...x.matchAll(/<t[^>]*>([^<]*)<\/t>/g)].map(m=>m[1]).join(' | '));
+}
+async function previewDoc(id){
+  const d=DB.get('documents',id);if(!d)return;
+  let blob;try{blob=await FS.get(d.blobId)}catch(e){return toast('Could not read the stored file')}
+  if(!blob)return toast('The file data is missing (it may have been cleared from this browser).');
+  const url=URL.createObjectURL(blob);let body='';
+  if(blob.type.startsWith('image/')||['png','jpg','jpeg','gif','webp','svg','bmp'].includes(d.type))body=`<img src="${url}" style="max-width:100%;border-radius:10px">`;
+  else if(d.type==='pdf')body=`<iframe src="${url}" style="width:100%;height:68vh;border:0;border-radius:10px;background:#fff"></iframe>`;
+  else{let t=null;try{t=await extractText(blob,d.type)}catch(e){console.error(e)}body=t!=null?`<pre style="white-space:pre-wrap;max-height:60vh;overflow:auto;background:var(--bg);padding:12px;border-radius:10px;font-size:12.5px">${esc(t.slice(0,60000))}${t.length>60000?'\n… (truncated)':''}</pre>`:`<div class="empty">No inline preview for .${esc(d.type)} files. Use Download to open it.</div>`}
+  const close=modal(`<h2 style="word-break:break-all">${esc(d.name)}</h2><div class="mut small" style="margin-bottom:10px">${fmtSize(d.size||0)} · ${esc(d.category||'')}</div>${body}<div class="acts"><a class="btn" href="${url}" download="${esc(d.name)}">Download</a><button class="btn pri" data-x>Close</button></div>`,(m,c)=>{$('[data-x]',m).onclick=c});
+}
+/* ----- files ----- */
+function cvFiles(b,root){
+  const S=CV.f,folders=DB.list('folders');
+  b.innerHTML=`<div class="card" id="drop" style="border-style:dashed;text-align:center;margin-bottom:12px"><label style="cursor:pointer"><b>Drop files here</b> or <span style="color:var(--lav)">browse</span> <span class="mut small">· PDF, DOCX, PPTX, XLSX, TXT, images · stored in this browser</span><input type="file" id="up" multiple hidden accept=".pdf,.docx,.pptx,.xlsx,.txt,.md,.csv,image/*"></label></div>
+   <div class="chips" style="margin-bottom:10px"><button class="chip ${S.folder===''?'on':''}" data-fo="">All files</button>${folders.map(f=>`<button class="chip ${S.folder===f.id?'on':''}" data-fo="${f.id}">📁 ${esc(f.name)}</button>`).join('')}<button class="chip" id="nf">+ Folder</button>${S.folder?`<button class="chip" id="rf">Rename folder</button><button class="chip" id="df">Delete folder</button>`:''}</div>
+   <div class="inl" style="margin-bottom:12px"><input id="fq" class="gin" style="width:200px;text-align:left" placeholder="Search name, tags, notes…" value="${esc(S.q)}"><select id="fsub" class="btn">${subjOpts(S.sub)}</select>
+    <select id="fty" class="btn"><option value="">Any type</option>${['pdf','docx','pptx','xlsx','txt','image'].map(x=>`<option ${S.ty===x?'selected':''}>${x}</option>`).join('')}</select>
+    <select id="fdt" class="btn">${[['all','Any date'],['7','Last 7 days'],['30','Last 30 days'],['90','Last 90 days']].map(([k,n])=>`<option value="${k}" ${S.dt===k?'selected':''}>${n}</option>`).join('')}</select>
+    <select id="fcat" class="btn"><option value="">Any category</option>${CATS.map(x=>`<option ${S.cat===x?'selected':''}>${x}</option>`).join('')}</select>
+    <select id="fso" class="btn">${[['date','Sort: newest'],['name','Sort: name'],['size','Sort: size']].map(([k,n])=>`<option value="${k}" ${S.sort===k?'selected':''}>${n}</option>`).join('')}</select></div><div id="flist"></div>`;
+  const inp=$('#up',b);inp.onchange=()=>uploadFiles([...inp.files],{folderId:S.folder});
+  const drop=$('#drop',b);drop.ondragover=e=>{e.preventDefault();drop.style.borderColor='var(--vio)'};drop.ondragleave=()=>drop.style.borderColor='';drop.ondrop=e=>{e.preventDefault();drop.style.borderColor='';uploadFiles([...e.dataTransfer.files],{folderId:S.folder})};
+  b.querySelectorAll('[data-fo]').forEach(x=>x.onclick=()=>{S.folder=x.dataset.fo;cvFiles(b,root)});
+  $('#nf',b).onclick=()=>entityForm(REG.entities.folders);
+  const rf=$('#rf',b);if(rf)rf.onclick=()=>entityForm(REG.entities.folders,DB.get('folders',S.folder));
+  const dfb=$('#df',b);if(dfb)dfb.onclick=()=>confirmBox('Delete this folder? Its files are kept and move to "All files".',()=>{DB.list('documents').filter(d=>d.folderId===S.folder).forEach(d=>DB.quiet('documents',d.id,{folderId:''}));DB.remove('folders',S.folder);S.folder=''});
+  const draw=()=>{
+    const now_=Date.now();
+    let r=DB.list('documents').filter(d=>d.archived!=='Yes'&&(S.folder===''||d.folderId===S.folder)&&(!S.q||norm([d.name,d.tags,d.description].join(' ')).includes(norm(S.q)))&&(!S.sub||d.subjectId===S.sub)&&(!S.cat||d.category===S.cat)&&(S.dt==='all'||now_-new Date(d.createdAt)<=S.dt*864e5)&&(!S.ty||(S.ty==='image'?['png','jpg','jpeg','gif','webp','svg','bmp'].includes(d.type):d.type===S.ty)));
+    r.sort({date:(a,b)=>b.createdAt.localeCompare(a.createdAt),name:(a,b)=>a.name.localeCompare(b.name),size:(a,b)=>b.size-a.size}[S.sort]);
+    const L=$('#flist',b);
+    L.innerHTML=!DB.list('documents').length?empty('No files yet','Upload your handouts, reviewers and activities to keep them in one place.'):!r.length?empty('No files match','Try clearing a filter or switching folders.'):
+     `<div class="card tw"><table><thead><tr><th>Name</th><th>Subject</th><th>Category</th><th>Size</th><th>Added</th><th></th></tr></thead><tbody>${r.map(d=>{const sub=DB.get('subjects',d.subjectId),as=DB.get('assignments',d.assignmentId);return `<tr><td><a href="#" data-pv="${d.id}"><b>${esc(d.name)}</b></a><div class="mut small">${tokens(d.tags).map(t=>`<span class="pill">${esc(t)}</span>`).join(' ')} ${as?`· for ${esc(as.title)}`:''}</div>${d.description?`<div class="mut small">${esc(d.description)}</div>`:''}</td><td>${sub?esc(sub.name):'<span class="mut">—</span>'}</td><td>${esc(d.category||'')}</td><td>${fmtSize(d.size||0)}</td><td>${fmtDate(dkey(d.createdAt))}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-pv="${d.id}">Preview</button> <button class="btn sm" data-dlf="${d.id}">Download</button> <button class="btn sm" data-edit="documents:${d.id}">Edit</button> <button class="btn sm" data-arc="${d.id}">Archive</button> <button class="btn sm danger" data-rmf="${d.id}">Delete</button></td></tr>`}).join('')}</tbody></table></div>`;
+    L.querySelectorAll('[data-pv]').forEach(x=>x.onclick=e=>{e.preventDefault();previewDoc(x.dataset.pv)});
+    L.querySelectorAll('[data-dlf]').forEach(x=>x.onclick=async()=>{const d=DB.get('documents',x.dataset.dlf),bl=await FS.get(d.blobId);if(!bl)return toast('File data missing');const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=d.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)});
+    L.querySelectorAll('[data-arc]').forEach(x=>x.onclick=()=>{DB.update('documents',x.dataset.arc,{archived:'Yes'});toast('Moved to archive')});
+    L.querySelectorAll('[data-rmf]').forEach(x=>x.onclick=()=>{const d=DB.get('documents',x.dataset.rmf);confirmBox(`Delete "${d.name}" permanently? The stored file is removed too.`,async()=>{try{await FS.del(d.blobId)}catch(e){}DB.remove('documents',d.id);toast('File deleted')})});
+    L.querySelectorAll('[data-edit]').forEach(x=>x.onclick=()=>entityForm(REG.entities.documents,DB.get('documents',x.dataset.edit.split(':')[1])));
+  };
+  bindF(b,S,{fq:'q',fsub:'sub',fty:'ty',fdt:'dt',fcat:'cat',fso:'sort'},draw);draw();
+}
+/* ----- archive ----- */
+function cvArch(b,root){
+  const S=CV.ar;
+  b.innerHTML=`<div class="inl" style="margin-bottom:12px"><input id="rq" class="gin" style="width:220px;text-align:left" placeholder="Search the archive…" value="${esc(S.q)}"><select id="rcat" class="btn"><option value="">Any category</option>${CATS.map(x=>`<option ${S.cat===x?'selected':''}>${x}</option>`).join('')}</select></div><div id="alist"></div><div class="note">Archived files are organized by school year, grade level and subject. Use "Archive" on any file to move it here; "Restore" brings it back.</div>`;
+  const draw=()=>{
+    const r=DB.list('documents').filter(d=>d.archived==='Yes'&&(!S.q||norm([d.name,d.tags,d.description,d.gradeLevel,d.schoolYear].join(' ')).includes(norm(S.q)))&&(!S.cat||d.category===S.cat));
+    const L=$('#alist',b);if(!r.length){L.innerHTML=empty('Archive is empty','Archived files appear here, grouped by school year, grade level and subject.');return}
+    const g={};r.forEach(d=>{const k1=d.schoolYear||'Unknown year',k2=d.gradeLevel?'Grade '+String(d.gradeLevel).replace(/^grade\s*/i,''):'No grade level',k3=(DB.get('subjects',d.subjectId)||{name:'No subject'}).name;((g[k1]=g[k1]||{})[k2]=g[k1][k2]||{})[k3]=((g[k1][k2][k3])||[]).concat(d)});
+    L.innerHTML=Object.keys(g).sort().reverse().map(y=>`<div class="card" style="margin-bottom:12px"><h3>${esc(y)}</h3>${Object.keys(g[y]).sort().map(gl=>`<div style="margin:6px 0 10px"><b>${esc(gl)}</b>${Object.keys(g[y][gl]).sort().map(sb=>`<div style="margin:6px 0 0 12px"><span class="mut small">${esc(sb)}</span>${g[y][gl][sb].map(d=>`<div class="row"><div class="t"><a href="#" data-pv="${d.id}">${esc(d.name)}</a> <span class="pill">${esc(d.category||'')}</span></div><button class="btn sm" data-edit="documents:${d.id}">Edit</button><button class="btn sm" data-res="${d.id}">Restore</button></div>`).join('')}</div>`).join('')}</div>`).join('')}</div>`).join('');
+    L.querySelectorAll('[data-pv]').forEach(x=>x.onclick=e=>{e.preventDefault();previewDoc(x.dataset.pv)});
+    L.querySelectorAll('[data-res]').forEach(x=>x.onclick=()=>{DB.update('documents',x.dataset.res,{archived:'No'});toast('Restored')});
+    L.querySelectorAll('[data-edit]').forEach(x=>x.onclick=()=>entityForm(REG.entities.documents,DB.get('documents',x.dataset.edit.split(':')[1])));
+  };
+  bindF(b,S,{rq:'q',rcat:'cat'},draw);draw();
+}
+/* ----- deadlines ----- */
+function cvDeadlines(b){
+  const all=DB.list('assignments'),open=all.filter(a=>a.status!=='completed');
+  const grp=[['Overdue','hi',open.filter(a=>a.deadline&&daysUntil(a.deadline)<0)],['Due in the next 7 days','md',open.filter(a=>a.deadline&&daysUntil(a.deadline)>=0&&daysUntil(a.deadline)<=7)],['Later','',open.filter(a=>a.deadline&&daysUntil(a.deadline)>7)],['No deadline','',open.filter(a=>!a.deadline)],['Completed','ok',all.filter(a=>a.status==='completed')]];
+  if(!all.length){b.innerHTML=empty('No assignments yet','Create assignments with deadlines to see them organized here.',`<button class="btn pri" data-new="assignments">Create assignment</button>`);bindEntityActions2(b);return}
+  b.innerHTML=`<div class="grid">${grp.map(([t,c,l])=>`<section class="card s1"><h3>${t}<span class="sp"></span><span class="pill ${c}">${l.length}</span></h3>${l.length?`<div class="list">${[...l].sort((x,y)=>(x.deadline||'').localeCompare(y.deadline||'')).slice(0,12).map(a=>`<div class="row"><div class="t">${esc(a.title)}</div><span class="mut small">${a.deadline?fmtDate(a.deadline):''}</span></div>`).join('')}</div>`:'<div class="mut small">None</div>'}</section>`).join('')}</div><div class="note">Reminders appear under the bell icon when an assignment is due within 2 days or overdue.</div>`;
+}
+
+/* ============================================================
+   CODECRATE
+   ============================================================ */
+const LANGS=['C++','JavaScript','Python','Java','HTML','CSS','PHP','SQL','VB.NET','Pascal','Other'];
+const KW={
+ 'C++':'int float double char bool void long short unsigned if else for while do switch case break continue return class struct public private protected include define using namespace std new delete const static auto template typename true false nullptr cout cin endl string vector',
+ JavaScript:'var let const function return if else for while do switch case break continue class extends new this typeof instanceof import export from default async await try catch finally throw null undefined true false of in yield super static get set',
+ Python:'def class return if elif else for while in not and or is import from as try except finally raise with lambda pass break continue None True False yield global nonlocal self print async await',
+ Java:'public private protected class interface extends implements static final void int long double float boolean char byte short String new return if else for while do switch case break continue try catch finally throw throws import package this super null true false abstract enum',
+ HTML:'',CSS:'',
+ PHP:'function return if else elseif for foreach while do switch case break continue echo print class public private protected static new array true false null isset empty require include namespace use try catch throw as',
+ SQL:'select from where insert into values update set delete create table drop alter add join inner left right outer on group by order having limit offset as and or not null primary key foreign references distinct count sum avg min max like in between union index view database exists case when then else end asc desc',
+ 'VB.NET':'dim as integer string double boolean long single date object sub function end if then else elseif for each next while do loop until select case return class module imports public private protected shared new nothing true false not and or andalso orelse mod try catch finally throw byval byref in to step with',
+ Pascal:'program unit uses var const type begin end if then else for to downto do while repeat until function procedure integer string real boolean char array of record case with nil true false and or not div mod writeln write readln read',
+};
+const CI=new Set(['SQL','VB.NET','Pascal','HTML','CSS']);
+const COMMENT={'C++':'\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?(?:\\*\\/|$)',JavaScript:'\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?(?:\\*\\/|$)',Java:'\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?(?:\\*\\/|$)',PHP:'\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?(?:\\*\\/|$)',CSS:'\\/\\*[\\s\\S]*?(?:\\*\\/|$)',Python:'#[^\\n]*',SQL:'--[^\\n]*|\\/\\*[\\s\\S]*?(?:\\*\\/|$)','VB.NET':"'[^\\n]*",Pascal:'\\/\\/[^\\n]*|\\{[^}]*(?:\\}|$)|\\(\\*[\\s\\S]*?(?:\\*\\)|$)',HTML:'<!--[\\s\\S]*?(?:-->|$)',Other:'#[^\\n]*|\\/\\/[^\\n]*'};
+const HLC={};
+function highlight(code,lang){
+  lang=KW[lang]!==undefined||lang==='Other'?lang:'Other';
+  let re=HLC[lang];
+  if(!re){const kws=(KW[lang]||'').split(' ').filter(Boolean);
+    const parts=[`(?<c>${COMMENT[lang]})`,`(?<s>"(?:\\\\.|[^"\\\\\\n])*"?|'(?:\\\\.|[^'\\\\\\n])*'?|\`(?:\\\\.|[^\`\\\\])*\`?)`];
+    if(lang==='HTML')parts.push('(?<t></?[A-Za-z][\\w-]*|/?>)');
+    if(lang==='CSS')parts.push('(?<k>@[\\w-]+|[\\w-]+(?=\\s*:))');
+    parts.push('(?<n>\\b\\d+(?:\\.\\d+)?\\b)');
+    if(kws.length)parts.push(`(?<k>\\b(?:${kws.join('|')})\\b)`);
+    parts.push('(?<f>\\b[A-Za-z_]\\w*(?=\\())');
+    re=HLC[lang]=new RegExp(parts.join('|'),CI.has(lang)?'gi':'g')}
+  re.lastIndex=0;let out='',last=0,m;
+  while((m=re.exec(code))){if(m[0]===''){re.lastIndex++;continue}out+=esc(code.slice(last,m.index));const g=m.groups,c=g.c?'c':g.s?'s':g.t?'t':g.k?'k':g.n?'n':'f';out+=`<span class="tk-${c}">${esc(m[0])}</span>`;last=m.index+m[0].length}
+  return out+esc(code.slice(last));
+}
+const lineNums=code=>Array.from({length:Math.max(1,code.split('\n').length)},(_,i)=>i+1).join('\n');
+const codeView=(code,lang,max='60vh')=>`<div class="ce"><div class="gut"><div>${lineNums(code)}</div></div><pre style="max-height:${max}">${highlight(code,lang)}\n</pre></div>`;
+function codeEditor(host,{value='',lang='JavaScript'}){
+  host.innerHTML=`<div class="ce"><div class="gut"><div></div></div><div class="cw"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor"></textarea></div></div>`;
+  const ta=$('textarea',host),pre=$('pre',host),gut=$('.gut div',host),box=$('.ce',host);let L=lang;
+  const sync=()=>{pre.scrollTop=ta.scrollTop;pre.scrollLeft=ta.scrollLeft;gut.style.transform=`translateY(${-ta.scrollTop}px)`};
+  const draw=()=>{pre.innerHTML=highlight(ta.value,L)+'\n';gut.textContent=lineNums(ta.value);const h=Math.min(window.innerHeight*.5,Math.max(180,ta.value.split('\n').length*19.4+22));ta.style.height=h+'px';box.querySelector('.gut').style.height=h+'px';sync()};
+  ta.value=value;ta.oninput=draw;ta.onscroll=sync;
+  ta.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();const a=ta.selectionStart;ta.setRangeText('  ',a,ta.selectionEnd,'end');draw()}};
+  draw();return{get:()=>ta.value,setLang:l=>{L=l;draw()},focus:()=>ta.focus()};
+}
+/* entities */
+const SNIP_CATS=['Algorithm','Utility','Syntax reference','UI / Frontend','Database','Debugging','Other'];
+const snipEnt=REG.entities.snippets;
+snipEnt.fields=[{key:'title',label:'Title',type:'text',req:1},{key:'language',label:'Language',type:'select',options:LANGS,def:'JavaScript'},{key:'category',label:'Category',type:'select',options:SNIP_CATS,def:'Utility'},{key:'tags',label:'Tags (comma separated)',type:'text'},{key:'projectId',label:'Project',type:'ref',to:'projects'},{key:'conceptId',label:'Related code note / concept',type:'ref',to:'codeNotes'},{key:'description',label:'Description / explanation',type:'textarea'},{key:'code',label:'Code',type:'code'}];
+snipEnt.defaults={fav:false};
+REG.entities.projects.fields.push({key:'docs',label:'Project documentation',type:'textarea'});
+const CC={tab:'snip',f:{q:'',lang:'',cat:'',fav:false,tag:''},pj:null,nq:'',nk:''};
+function renderCrate(el){
+  const tabs=[['snip','Snippets'],['proj','Projects'],['notes','Code notes'],['stats','Analytics']];
+  el.innerHTML=`<div class="ph"><div><h1>CodeCrate</h1><p>Your personal code library and programming notes.</p></div></div><div class="tabs">${tabs.map(([k,n])=>`<button class="tab ${CC.tab===k?'on':''}" data-ct="${k}">${n}</button>`).join('')}</div><div id="ccb"></div>`;
+  el.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{CC.tab=b.dataset.ct;renderCrate(el)});
+  ({snip:ccSnip,proj:ccProj,notes:ccNotes,stats:b=>Analytics.renderModule(b,'codecrate')})[CC.tab]($('#ccb',el),el);
+}
+/* ----- snippets ----- */
+function snipForm(rec){
+  const isNew=!rec,r=rec||{language:'JavaScript',category:'Utility',code:'',title:'',tags:'',description:''};
+  const sel=(id,opts,v)=>`<select id="${id}">${opts.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  const refSel=(id,col,v)=>`<select id="${id}"><option value="">— none —</option>${DB.list(col).map(x=>`<option value="${x.id}" ${x.id===v?'selected':''}>${esc(REG.entities[col].title(x))}</option>`).join('')}</select>`;
+  modal(`<h2>${isNew?'New':'Edit'} snippet</h2><form><div class="f"><label>Title *</label><input id="s_t" value="${esc(r.title)}"></div>
+   <div class="cols2"><div class="f"><label>Language</label>${sel('s_l',LANGS,r.language)}</div><div class="f"><label>Category</label>${sel('s_c',SNIP_CATS,r.category)}</div></div>
+   <div class="f"><label>Code</label><div id="s_ed"></div></div>
+   <div class="f"><label>Description / explanation</label><textarea id="s_d">${esc(r.description||'')}</textarea></div>
+   <div class="cols2"><div class="f"><label>Tags (comma separated)</label><input id="s_g" value="${esc(r.tags||'')}"></div><div class="f"><label>Project</label>${refSel('s_p','projects',r.projectId)}</div></div>
+   <div class="f"><label>Related code note / concept</label>${refSel('s_n','codeNotes',r.conceptId)}</div><div class="err" id="ferr"></div><div class="acts"><button type="button" class="btn" data-x>Cancel</button><button class="btn pri">${isNew?'Save snippet':'Update snippet'}</button></div></form>`,(m,close)=>{
+    const ed=codeEditor($('#s_ed',m),{value:r.code||'',lang:r.language});$('#s_l',m).onchange=e=>ed.setLang(e.target.value);
+    $('[data-x]',m).onclick=close;$('#s_t',m).focus();
+    m.querySelector('form').onsubmit=e=>{e.preventDefault();const t=$('#s_t',m).value.trim();if(!t){$('#ferr',m).textContent='Title is required.';return}
+      const o={title:t,language:$('#s_l',m).value,category:$('#s_c',m).value,code:ed.get(),description:$('#s_d',m).value.trim(),tags:$('#s_g',m).value.trim(),projectId:$('#s_p',m).value,conceptId:$('#s_n',m).value};
+      isNew?DB.add('snippets',{fav:false,...o}):DB.update('snippets',rec.id,o);close();toast(isNew?'Snippet saved':'Snippet updated')};
+  });
+}
+function snipView(id){
+  const s=DB.get('snippets',id);if(!s)return;const pj=DB.get('projects',s.projectId),cn=DB.get('codeNotes',s.conceptId);
+  modal(`<div class="ph" style="margin-bottom:8px"><div><h2 style="margin:0">${esc(s.title)}</h2><div class="mut small"><span class="pill vi">${esc(s.language)}</span> ${esc(s.category||'')} ${pj?'· project: '+esc(pj.name):''} ${cn?'· note: '+esc(cn.title):''}</div></div></div>
+   ${codeView(s.code||'',s.language)}
+   ${s.description?`<div class="card" style="margin-top:12px"><h3>Explanation</h3><div style="white-space:pre-wrap">${esc(s.description)}</div></div>`:''}
+   ${tokens(s.tags).length?`<div class="chips" style="margin-top:10px">${tokens(s.tags).map(t=>`<span class="chip">#${esc(t)}</span>`).join('')}</div>`:''}
+   <div class="mut small" style="margin-top:8px">Last modified ${ago(s.updatedAt)} · ${(s.code||'').split('\n').length} lines</div>
+   <div class="acts" style="flex-wrap:wrap"><button class="btn" data-fav>${s.fav?'★ Favorited':'☆ Favorite'}</button><button class="btn" data-cp>Copy code</button><button class="btn" data-ai>✦ Explain with AI</button><button class="btn" data-ed>Edit</button><button class="btn danger" data-dl>Delete</button><button class="btn pri" data-x>Close</button></div>`,(m,close)=>{
+    $('[data-x]',m).onclick=close;
+    $('[data-cp]',m).onclick=async()=>{try{await navigator.clipboard.writeText(s.code||'');toast('Copied')}catch(e){const t=document.createElement('textarea');t.value=s.code||'';document.body.append(t);t.select();document.execCommand('copy');t.remove();toast('Copied')}};
+    $('[data-fav]',m).onclick=()=>{DB.update('snippets',s.id,{fav:!s.fav});close();snipView(id)};
+    $('[data-ed]',m).onclick=()=>{close();snipForm(DB.get('snippets',id))};
+    $('[data-dl]',m).onclick=()=>{close();del(REG.entities.snippets,s)};
+    $('[data-ai]',m).onclick=()=>{close();AI.contextAsk({module:'codecrate',recs:[['snippets',s.id]],prompt:'Explain this code section by section. Do not change it.'})};
+  });
+}
+function ccSnip(b,root){
+  const S=CC.f,all=DB.list('snippets'),allTags=[...new Set(all.flatMap(s=>tokens(s.tags)))].sort();
+  b.innerHTML=`<div class="inl" style="margin-bottom:12px"><input id="sq" class="gin" style="width:220px;text-align:left" placeholder="Search title, language, tags, description…" value="${esc(S.q)}"><select id="sl" class="btn"><option value="">All languages</option>${LANGS.map(l=>`<option ${S.lang===l?'selected':''}>${l}</option>`).join('')}</select><select id="sc" class="btn"><option value="">All categories</option>${SNIP_CATS.map(l=>`<option ${S.cat===l?'selected':''}>${l}</option>`).join('')}</select>${allTags.length?`<select id="stg" class="btn"><option value="">Any tag</option>${allTags.map(t=>`<option ${S.tag===t?'selected':''}>${esc(t)}</option>`).join('')}</select>`:''}<label class="chip ${S.fav?'on':''}" style="cursor:pointer"><input type="checkbox" id="sf" ${S.fav?'checked':''} style="width:auto"> ★ Favorites</label><div class="sp" style="flex:1"></div><button class="btn pri sm" id="sn">+ New snippet</button></div><div id="slist"></div>`;
+  $('#sn',b).onclick=()=>snipForm();
+  const draw=()=>{
+    const q=norm(S.q);const r=all.filter(s=>(!q||norm([s.title,s.language,s.tags,s.description,s.category].join(' ')).includes(q))&&(!S.lang||s.language===S.lang)&&(!S.cat||s.category===S.cat)&&(!S.fav||s.fav)&&(!S.tag||tokens(s.tags).includes(S.tag))).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+    const L=$('#slist',b);
+    if(!all.length){L.innerHTML=empty('Save your first snippet','Keep code you want to reuse, with a short explanation of how it works.',`<button class="btn pri" id="sn2">New snippet</button>`);$('#sn2',L).onclick=()=>snipForm();return}
+    L.innerHTML=r.length?`<div class="grid">${r.map(s=>`<section class="card" style="cursor:pointer" data-sv="${s.id}"><h3><span class="pill vi">${esc(s.language)}</span><span class="sp"></span>${s.fav?'<span style="color:var(--warn)">★</span>':''}</h3><div style="font-weight:600;margin-bottom:6px">${esc(s.title)}</div><div class="ce" style="pointer-events:none"><pre style="max-height:92px;overflow:hidden;width:100%">${highlight((s.code||'').split('\n').slice(0,5).join('\n'),s.language)}</pre></div><div class="mut small" style="margin-top:8px">${esc(s.category||'')} · edited ${ago(s.updatedAt)}</div></section>`).join('')}</div>`:empty('No snippets match','Try a different search or filter.');
+    L.querySelectorAll('[data-sv]').forEach(x=>x.onclick=()=>snipView(x.dataset.sv));
+  };
+  bindF(b,S,{sq:'q',sl:'lang',sc:'cat',stg:'tag'},draw);const f=$('#sf',b);f.onchange=()=>{S.fav=f.checked;ccSnip(b,root)};draw();
+}
+/* ----- projects ----- */
+function ccProj(b,root){
+  if(CC.pj&&!DB.get('projects',CC.pj))CC.pj=null;
+  if(CC.pj){
+    const p=DB.get('projects',CC.pj),sn=DB.list('snippets').filter(s=>s.projectId===p.id),ids=new Set([p.id,...sn.map(s=>s.id)]);
+    const hist=DB.list('activity').filter(a=>['projects','snippets'].includes(a.col)&&ids.has(a.refId)).reverse().slice(0,15),free=DB.list('snippets').filter(s=>s.projectId!==p.id);
+    b.innerHTML=`<div class="ph" style="margin-bottom:10px"><button class="btn sm" id="pb">← Projects</button><div><b style="font-size:17px">${esc(p.name)}</b> <span class="pill ${p.status==='Completed'?'ok':p.status==='Active'?'vi':''}">${esc(p.status)}</span></div><div class="sp"></div><button class="btn sm" data-edit="projects:${p.id}">Edit</button><button class="btn sm danger" data-del="projects:${p.id}">Delete</button></div>
+     <div class="grid"><section class="card s2"><h3>About</h3><div style="white-space:pre-wrap">${esc(p.description||'No description yet.')}</div><div class="chips" style="margin-top:10px">${tokens(p.technologies).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div></section>
+      <section class="card s1"><h3>Project history</h3>${hist.length?`<div class="list">${hist.map(a=>`<div class="row"><div class="t small">${a.verb} ${a.col==='projects'?'project':'snippet'} · ${esc(a.label)}</div><span class="mut small">${ago(a.at)}</span></div>`).join('')}</div>`:'<div class="mut small">No history yet.</div>'}</section>
+      <section class="card s3"><h3>Documentation</h3>${p.docs?`<div style="white-space:pre-wrap">${esc(p.docs)}</div>`:empty('No documentation yet','Use Edit to write setup steps, design notes or a changelog.')}</section>
+      <section class="card s3"><h3>Linked snippets (${sn.length})<span class="sp"></span>${free.length?`<select id="lk" class="btn"><option value="">+ Link a snippet…</option>${free.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join('')}</select>`:''}</h3>${sn.length?`<div class="list">${sn.map(s=>`<div class="row"><div class="t"><a href="#" data-sv="${s.id}">${esc(s.title)}</a></div><span class="pill vi">${esc(s.language)}</span><button class="btn sm" data-un="${s.id}">Unlink</button></div>`).join('')}</div>`:'<div class="mut small">No snippets linked yet.</div>'}</section></div>`;
+    $('#pb',b).onclick=()=>{CC.pj=null;ccProj(b,root)};bindEntityActions2(b);
+    const lk=$('#lk',b);if(lk)lk.onchange=()=>lk.value&&DB.update('snippets',lk.value,{projectId:p.id});
+    b.querySelectorAll('[data-un]').forEach(x=>x.onclick=()=>DB.update('snippets',x.dataset.un,{projectId:''}));
+    b.querySelectorAll('[data-sv]').forEach(x=>x.onclick=e=>{e.preventDefault();snipView(x.dataset.sv)});return;
+  }
+  const ps=DB.list('projects');
+  b.innerHTML=`<div class="ph" style="margin-bottom:12px"><div class="sp"></div><button class="btn pri sm" data-new="projects">+ New project</button></div>`+(ps.length?`<div class="grid">${ps.map(p=>`<section class="card" style="cursor:pointer" data-po="${p.id}"><h3><span class="pill ${p.status==='Completed'?'ok':p.status==='Active'?'vi':''}">${esc(p.status)}</span><span class="sp"></span><span class="mut">${DB.list('snippets').filter(s=>s.projectId===p.id).length} snippets</span></h3><div style="font-weight:600">${esc(p.name)}</div><div class="mut small" style="margin:4px 0 8px">${esc((p.description||'').slice(0,110))}</div><div class="chips">${tokens(p.technologies).slice(0,5).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div></section>`).join('')}</div>`:empty('No projects yet','Track what you are building and link your snippets to it.',`<button class="btn pri" data-new="projects">Create project</button>`));
+  bindEntityActions2(b);b.querySelectorAll('[data-po]').forEach(x=>x.onclick=()=>{CC.pj=x.dataset.po;ccProj(b,root)});
+}
+/* ----- code notes ----- */
+function ccNotes(b,root){
+  const kinds=['Concept','Algorithm','Debugging fix','Reference'];
+  b.innerHTML=`<div class="inl" style="margin-bottom:12px"><input id="nq" class="gin" style="width:220px;text-align:left" placeholder="Search notes…" value="${esc(CC.nq)}"><select id="nk" class="btn"><option value="">All types</option>${kinds.map(k=>`<option ${CC.nk===k?'selected':''}>${k}</option>`).join('')}</select><div class="sp" style="flex:1"></div><button class="btn pri sm" data-new="codeNotes">+ New note</button></div><div id="nl"></div>`;
+  const draw=()=>{const q=norm(CC.nq),r=DB.list('codeNotes').filter(n=>(!q||norm(n.title+' '+n.body).includes(q))&&(!CC.nk||n.kind===CC.nk)).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+    const L=$('#nl',b);L.innerHTML=!DB.list('codeNotes').length?empty('No code notes yet','Write down concepts, algorithms and debugging fixes you want to remember.',`<button class="btn pri" data-new="codeNotes">New note</button>`):r.length?`<div class="grid">${r.map(n=>`<section class="card"><h3><span class="pill vi">${esc(n.kind)}</span><span class="sp"></span><span class="mut">${DB.list('snippets').filter(s=>s.conceptId===n.id).length} snippet(s)</span></h3><div style="font-weight:600;margin-bottom:6px">${esc(n.title)}</div><div style="white-space:pre-wrap;max-height:140px;overflow:hidden" class="mut small">${esc(n.body||'')}</div><div class="acts"><button class="btn sm" data-edit="codeNotes:${n.id}">Edit</button><button class="btn sm danger" data-del="codeNotes:${n.id}">Delete</button></div></section>`).join('')}</div>`:empty('No notes match','Try another search.');bindEntityActions2(L)};
+  bindF(b,CC,{nq:'nq',nk:'nk'},draw);bindEntityActions2(b);draw();
+}
+
+/* ============================================================
+   KNOWLEDGE GRAPH — nodes are real records, edges are real
+   references (ref fields) plus links you create yourself.
+   ============================================================ */
+const GTYPES={subjects:{label:'Subjects',color:'#c23a68',r:12},studySets:{label:'Study sets',color:'#7b5bd8',r:9},flashcards:{label:'Flashcards',color:'#b9a9ea',r:5},assignments:{label:'Assignments',color:'#e0a24a',r:8},documents:{label:'Documents',color:'#5aa9e6',r:7},projects:{label:'Projects',color:'#4fb88a',r:10},snippets:{label:'Snippets',color:'#7fd6a8',r:6},codeNotes:{label:'Code notes / concepts',color:'#ee7e9f',r:8}};
+const GR={sel:null,q:'',layout:'force',hide:null,k:1,x:0,y:0,pos:{},sig:'',nodes:[],edges:[],hover:null,raf:0};
+function buildGraph(){
+  const nodes=[],ix={};
+  for(const col of Object.keys(GTYPES)){const ent=REG.entities[col];if(!ent)continue;for(const r of DB.list(col)){const n={id:r.id,col,rec:r,title:String(ent.title(r)||ent.label).slice(0,60)};ix[r.id]=n;nodes.push(n)}}
+  const edges=[],seen=new Set();
+  const add=(a,b,label,manual,relId)=>{if(!ix[a]||!ix[b]||a===b)return;const k=a<b?a+b:b+a;if(seen.has(k+label))return;seen.add(k+label);edges.push({a,b,label,manual,relId})};
+  for(const col of Object.keys(GTYPES)){const ent=REG.entities[col];if(!ent)continue;for(const r of DB.list(col))for(const f of ent.fields)if(f.type==='ref'&&GTYPES[f.to]&&r[f.key])add(r.id,r[f.key],f.label.replace(/\s*\(.*\)/,''),false)}
+  for(const l of DB.list('relations'))add(l.fromId,l.toId,l.label||'linked',true,l.id);
+  const deg={};edges.forEach(e=>{deg[e.a]=(deg[e.a]||0)+1;deg[e.b]=(deg[e.b]||0)+1});nodes.forEach(n=>n.deg=deg[n.id]||0);
+  GR.nodes=nodes;GR.edges=edges;GR.ix=ix;
+  if(!GR.hide)GR.hide=new Set(DB.list('flashcards').length>120?['flashcards']:[]);
+}
+function layoutGraph(kind){
+  const N=GR.nodes.filter(n=>!GR.hide.has(n.col)),P=GR.pos;
+  if(kind==='circle'){N.forEach((n,i)=>{const a=i/N.length*2*Math.PI;P[n.id]={x:Math.cos(a)*Math.max(120,N.length*9),y:Math.sin(a)*Math.max(120,N.length*9)}});return}
+  if(kind==='type'){const cols=Object.keys(GTYPES);cols.forEach((c,ci)=>{N.filter(n=>n.col===c).forEach((n,i)=>{P[n.id]={x:(ci-cols.length/2)*150,y:i*34-N.filter(m=>m.col===c).length*17}})});return}
+  // force
+  N.forEach((n,i)=>{if(!P[n.id])P[n.id]={x:Math.cos(i*2.4)*(60+i*3),y:Math.sin(i*2.4)*(60+i*3)}});
+  const E=GR.edges.filter(e=>P[e.a]&&P[e.b]&&!GR.hide.has(GR.ix[e.a].col)&&!GR.hide.has(GR.ix[e.b].col));
+  for(let it=0;it<260;it++){const t=1-it/260,F={};N.forEach(n=>F[n.id]=[0,0]);
+    for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=P[N[i].id],b=P[N[j].id];let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy+.01;if(d2>90000)continue;const f=2600/d2,d=Math.sqrt(d2);dx/=d;dy/=d;F[N[i].id][0]+=dx*f;F[N[i].id][1]+=dy*f;F[N[j].id][0]-=dx*f;F[N[j].id][1]-=dy*f}
+    for(const e of E){const a=P[e.a],b=P[e.b],dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)+.01,f=(d-70)*.02;F[e.a][0]+=dx/d*f;F[e.a][1]+=dy/d*f;F[e.b][0]-=dx/d*f;F[e.b][1]-=dy/d*f}
+    for(const n of N){const p=P[n.id];F[n.id][0]-=p.x*.004;F[n.id][1]-=p.y*.004;p.x+=Math.max(-12,Math.min(12,F[n.id][0]))*t*1.5;p.y+=Math.max(-12,Math.min(12,F[n.id][1]))*t*1.5}}
+}
+function openRecord(col,id){
+  const r=DB.get(col,id);if(!r)return;
+  if(col==='documents')return previewDoc(id);
+  if(col==='snippets'){CC.tab='snip';go('/codecrate');return setTimeout(()=>snipView(id),60)}
+  if(col==='studySets'){RF.tab='lib';RF.set=id;return go('/recallforge')}
+  if(col==='flashcards'){RF.tab='lib';RF.set=r.setId;go('/recallforge');return setTimeout(()=>entityForm(REG.entities.flashcards,r),60)}
+  if(col==='projects'){CC.tab='proj';CC.pj=id;return go('/codecrate')}
+  if(col==='codeNotes'){CC.tab='notes';go('/codecrate');return setTimeout(()=>entityForm(REG.entities.codeNotes,r),60)}
+  if(col==='assignments'){CV.tab='asg';go('/classvault');return setTimeout(()=>entityForm(REG.entities.assignments,r),60)}
+  if(col==='subjects'){GL.tab='subjects';go('/gradelab');return setTimeout(()=>entityForm(REG.entities.subjects,r),60)}
+}
+function renderGraph(el){
+  buildGraph();
+  const sig=GR.nodes.map(n=>n.id).join()+'|'+GR.edges.length+'|'+[...GR.hide].join()+GR.layout;
+  const total=GR.nodes.length;
+  el.innerHTML=`<div class="ph"><div><h1>Knowledge Graph</h1><p>${total} records · ${GR.edges.length} connections. Everything shown is a real link between your records.</p></div></div>
+  <div class="gwrap card" id="gw" style="padding:0;display:flex;flex-direction:column;height:calc(100vh - 190px);min-height:420px;overflow:hidden;background:var(--bg)">
+   <div class="inl" style="padding:10px 12px;border-bottom:1px solid var(--line);background:var(--surf)">
+    <input id="gq" class="gin" style="width:180px;text-align:left" placeholder="Search nodes…" value="${esc(GR.q)}">
+    <select id="gl" class="btn">${[['force','Layout: force'],['circle','Layout: circle'],['type','Layout: by type']].map(([k,n])=>`<option value="${k}" ${GR.layout===k?'selected':''}>${n}</option>`).join('')}</select>
+    <div class="chips">${Object.entries(GTYPES).map(([c,t])=>`<button class="chip ${GR.hide.has(c)?'':'on'}" data-ty="${c}" title="Show or hide ${t.label}"><i style="width:9px;height:9px;border-radius:50%;background:${t.color};display:inline-block"></i>${t.label} ${DB.list(c).length}</button>`).join('')}</div>
+    <div class="sp" style="flex:1"></div><button class="btn sm" id="grs">Reset view</button><button class="btn sm" id="gfs">Full screen</button></div>
+   <div style="flex:1;display:flex;min-height:0" id="gmain"><div style="flex:1;position:relative;min-width:0" id="gc"><canvas id="gcv" style="width:100%;height:100%;display:block;touch-action:none"></canvas></div><aside id="gp" style="width:270px;border-left:1px solid var(--line);background:var(--surf);padding:12px;overflow:auto"></aside></div></div>`;
+  if(!total){$('#gc',el).innerHTML=`<div style="padding:30px">${empty('Nothing to connect yet','Create subjects, study sets, assignments, files, snippets or projects. Links you set between them (a subject on a study set, a project on a snippet…) show up here.')}</div>`;$('#gp',el).remove();return}
+  if(sig!==GR.sig){layoutGraph(GR.layout);GR.sig=sig;GR.fit=1}
+  const cv=$('#gcv',el),ctx=cv.getContext('2d');let W=0,H=0,dpr=1;
+  const resize=()=>{const r=cv.getBoundingClientRect();dpr=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;if(GR.fit){fit()}draw()};
+  const vis=()=>GR.nodes.filter(n=>!GR.hide.has(n.col)&&GR.pos[n.id]);
+  const fit=()=>{const v=vis();GR.fit=0;if(!v.length)return;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;v.forEach(n=>{const p=GR.pos[n.id];x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)});const k=Math.min(2,.85*Math.min(W/Math.max(x1-x0,80),H/Math.max(y1-y0,80)));GR.k=k;GR.x=W/2-(x0+x1)/2*k;GR.y=H/2-(y0+y1)/2*k};
+  const sx=p=>p.x*GR.k+GR.x,sy=p=>p.y*GR.k+GR.y;
+  const nb=id=>{const s=new Set([id]);GR.edges.forEach(e=>{if(e.a===id)s.add(e.b);if(e.b===id)s.add(e.a)});return s};
+  const draw=()=>{
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+    const focus=GR.hover||GR.sel,fs=focus?nb(focus):null,q=norm(GR.q),isM=n=>q&&norm(n.title).includes(q);
+    const dark=document.documentElement.dataset.theme!=='light';
+    for(const e of GR.edges){const A=GR.ix[e.a],B=GR.ix[e.b];if(GR.hide.has(A.col)||GR.hide.has(B.col)||!GR.pos[e.a]||!GR.pos[e.b])continue;
+      const hot=focus&&(e.a===focus||e.b===focus);ctx.strokeStyle=hot?'#b9a9ea':dark?'rgba(150,140,170,.28)':'rgba(90,70,130,.3)';ctx.globalAlpha=focus&&!hot?.25:1;ctx.lineWidth=hot?2:e.manual?1.6:1;ctx.setLineDash(e.manual?[5,4]:[]);
+      ctx.beginPath();ctx.moveTo(sx(GR.pos[e.a]),sy(GR.pos[e.a]));ctx.lineTo(sx(GR.pos[e.b]),sy(GR.pos[e.b]));ctx.stroke()}
+    ctx.setLineDash([]);
+    for(const n of vis()){const p=GR.pos[n.id],t=GTYPES[n.col],x=sx(p),y=sy(p);if(x<-30||y<-30||x>W+30||y>H+30)continue;
+      const dim=(focus&&!fs.has(n.id))||(q&&!isM(n));ctx.globalAlpha=dim?.18:1;const r=(t.r+Math.min(6,n.deg))*Math.min(1.6,Math.max(.6,GR.k));
+      ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=t.color;ctx.fill();if(n.id===GR.sel||isM(n)){ctx.lineWidth=3;ctx.strokeStyle=dark?'#fff':'#000';ctx.stroke()}
+      if(!dim&&(GR.k>(n.col==='flashcards'?1.6:.75)||n.id===GR.sel||n.id===GR.hover||isM(n))){ctx.fillStyle=dark?'#ece8f1':'#1d1923';ctx.font='11px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(n.title.length>22?n.title.slice(0,21)+'…':n.title,x,y+r+12)}}
+    ctx.globalAlpha=1;
+  };
+  const hit=(mx,my)=>{let best=null,bd=1e9;for(const n of vis()){const p=GR.pos[n.id],d=Math.hypot(sx(p)-mx,sy(p)-my),r=(GTYPES[n.col].r+Math.min(6,n.deg))*Math.min(1.6,Math.max(.6,GR.k))+4;if(d<r&&d<bd){bd=d;best=n}}return best};
+  const panel=()=>{
+    const P=$('#gp',el),n=GR.ix[GR.sel];
+    if(!n){P.innerHTML=`<div class="mut small"><b style="color:var(--txt)">How to use</b><br>Scroll to zoom, drag to pan, click a node for details. Hover to highlight its connections. Dashed lines are links you made.</div>`;return}
+    const ent=REG.entities[n.col],cs=GR.edges.filter(e=>e.a===n.id||e.b===n.id);
+    const others=GR.nodes.filter(m=>m.id!==n.id&&!cs.some(e=>e.a===m.id||e.b===m.id)).sort((a,b)=>a.title.localeCompare(b.title));
+    P.innerHTML=`<span class="pill" style="border-color:${GTYPES[n.col].color};color:${GTYPES[n.col].color}">${GTYPES[n.col].label.replace(/s$/,'')}</span><div style="font-weight:650;margin:8px 0">${esc(n.title)}</div>
+     <button class="btn pri sm" id="gopen">Open original record</button>
+     <h3 style="margin-top:16px">Connections (${cs.length})</h3>${cs.length?cs.map(e=>{const o=GR.ix[e.a===n.id?e.b:e.a];return `<div class="row" style="padding:5px 4px"><div class="t small"><a href="#" data-gs="${o.id}">${esc(o.title)}</a><div class="mut" style="font-size:11px">${e.a===n.id?'→':'←'} ${esc(e.label)} · ${GTYPES[o.col].label}</div></div>${e.manual?`<button class="btn sm danger" data-ul="${e.relId}" title="Remove this link">✕</button>`:''}</div>`}).join(''):'<div class="mut small">No connections yet.</div>'}
+     <h3 style="margin-top:16px">Link to another record</h3>${others.length?`<select id="lkn" class="btn" style="width:100%"><option value="">Choose a record…</option>${others.map(o=>`<option value="${o.id}">${esc(GTYPES[o.col].label.replace(/s$/,''))}: ${esc(o.title)}</option>`).join('')}</select><input id="lkl" class="gin" style="width:100%;text-align:left;margin-top:6px" placeholder="Relationship, e.g. explains, reviews" ><button class="btn sm" id="lkb" style="margin-top:6px">Create link</button>`:'<div class="mut small">Nothing else to link.</div>'}`;
+    $('#gopen',P).onclick=()=>openRecord(n.col,n.id);
+    P.querySelectorAll('[data-gs]').forEach(a=>a.onclick=e=>{e.preventDefault();GR.sel=a.dataset.gs;const p=GR.pos[GR.sel];if(p){GR.x=W/2-p.x*GR.k;GR.y=H/2-p.y*GR.k}panel();draw()});
+    P.querySelectorAll('[data-ul]').forEach(b=>b.onclick=()=>DB.remove('relations',b.dataset.ul));
+    const lb=$('#lkb',P);if(lb)lb.onclick=()=>{const o=$('#lkn',P).value;if(!o)return toast('Choose a record to link');const od=GR.ix[o];DB.add('relations',{fromType:n.col,fromId:n.id,toType:od.col,toId:o,label:$('#lkl',P).value.trim()||'linked'},true);toast('Linked')};
+  };
+  let drag=null,moved=false;
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const r=cv.getBoundingClientRect(),n=hit(e.clientX-r.left,e.clientY-r.top);moved=false;drag={n,x:e.clientX,y:e.clientY,ox:GR.x,oy:GR.y}};
+  cv.onpointermove=e=>{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+    if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;if(moved){if(drag.n&&GR.layout==='force'){const p=GR.pos[drag.n.id];p.x+=(e.movementX)/GR.k;p.y+=(e.movementY)/GR.k}else{GR.x=drag.ox+dx;GR.y=drag.oy+dy}draw()}return}
+    const h=hit(mx,my),id=h?h.id:null;if(id!==GR.hover){GR.hover=id;cv.style.cursor=id?'pointer':'default';draw()}};
+  cv.onpointerup=e=>{if(!moved){const r=cv.getBoundingClientRect(),n=hit(e.clientX-r.left,e.clientY-r.top);GR.sel=n?n.id:null;panel();draw()}drag=null};
+  cv.onwheel=e=>{e.preventDefault();const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,f=Math.exp(-e.deltaY*.0015),k=Math.max(.15,Math.min(5,GR.k*f));GR.x=mx-(mx-GR.x)*k/GR.k;GR.y=my-(my-GR.y)*k/GR.k;GR.k=k;draw()};
+  $('#gq',el).oninput=e=>{GR.q=e.target.value;draw()};
+  $('#gq',el).onkeydown=e=>{if(e.key==='Enter'){const q=norm(GR.q),m=vis().find(n=>norm(n.title).includes(q));if(m){const p=GR.pos[m.id];GR.k=Math.max(GR.k,1.2);GR.x=W/2-p.x*GR.k;GR.y=H/2-p.y*GR.k;GR.sel=m.id;panel();draw()}}};
+  $('#gl',el).onchange=e=>{GR.layout=e.target.value;GR.pos=GR.layout==='force'?{}:GR.pos;GR.sig='';renderGraph(el)};
+  el.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{const c=b.dataset.ty;GR.hide.has(c)?GR.hide.delete(c):GR.hide.add(c);GR.sig='';renderGraph(el)});
+  $('#grs',el).onclick=()=>{GR.fit=1;resize()};
+  $('#gfs',el).onclick=()=>{const w=$('#gw',el);document.fullscreenElement?document.exitFullscreen():w.requestFullscreen&&w.requestFullscreen()};
+  const ro=new ResizeObserver(()=>{if(!document.body.contains(cv))return ro.disconnect();resize()});ro.observe($('#gc',el));
+  if(GR.sel&&!GR.ix[GR.sel])GR.sel=null;panel();resize();
+}
+
+/* ============================================================
+   LUSORIEN AI — runs in your browser with YOUR api key.
+   Only the records you allow/select, plus computed stats, are sent.
+   ============================================================ */
+const AIK='lusorien.aikey';
+const AIS={cid:null,busy:false,abort:null,mods:null,recs:[],mode:'',draft:''};
+const AI={
+  cfg(){const c=DB.d.settings.ai||{};return{provider:c.provider||'anthropic',model:c.model||'',endpoint:c.endpoint||'',allow:Object.assign({gradelab:true,recallforge:true,classvault:true,codecrate:true},c.allow||{})}},
+  key(){try{return localStorage.getItem(AIK)||''}catch(e){return''}},
+  setKey(k){try{k?localStorage.setItem(AIK,k):localStorage.removeItem(AIK)}catch(e){toast('Could not store the key in this browser')}},
+  saveCfg(p){DB.d.settings.ai={...(DB.d.settings.ai||{}),...p};DB.save()},
+  defModel(p){return p==='anthropic'?'claude-sonnet-5-5':'gpt-4o-mini'},
+  contextAsk({module,recs=[],prompt=''}){AIS.cid=null;AIS.mods=new Set([module]);AIS.recs=recs.map(([col,id])=>({col,id}));AIS.draft=prompt;AIS.mode='';go('/ai')},
+};
+const entMod=col=>(REG.entities[col]||{}).module;
+const clip=(t,n)=>{t=String(t??'');return t.length>n?t.slice(0,n)+'…':t};
+function recText(col,r,full){
+  const ent=REG.entities[col];if(!ent)return'';
+  const lines=ent.fields.filter(f=>r[f.key]!==''&&r[f.key]!=null).map(f=>{let v=r[f.key];if(f.type==='ref'){const o=DB.get(f.to,v);v=o?REG.entities[f.to].title(o):'';if(!v)return''}return `${f.label.replace(/\s*\(.*\)/,'')}: ${clip(v,f.type==='code'?(full?3500:1500):700)}`}).filter(Boolean);
+  if(col==='gradeRecords')return'';
+  return lines.join('\n');
+}
+function statFacts(mods){
+  const o={};
+  if(mods.has('gradelab')){const c=Grade.actual(),g=Grade.set();o.grades={passingGrade:g.pass,academicExcellenceLine:g.award,terms:QS,generalAverage:Grade.general(c),averageByTerm:Object.fromEntries(QS.map(q=>[q,Grade.termAvg(c,q)]).filter(x=>x[1]!=null)),subjects:DB.list('subjects').map(s=>({name:s.name,termGrades:c[s.id]||{},finalSoFar:Grade.final(c,s.id),weights:`WW ${s.wWW}% / PT ${s.wPT}% / Exams ${s.wQA}%`}))}}
+  if(mods.has('recallforge')){const cs=DB.list('flashcards'),n=s=>cs.filter(x=>cardState(x)===s).length,qz=DB.list('quizSessions').filter(x=>x.kind==='quiz').slice(-5);o.studying={studySets:DB.list('studySets').length,flashcards:cs.length,dueToday:cs.filter(isDue).length,mastered:n('mastered'),learning:n('learning'),difficult:n('difficult'),new:n('new'),recentQuizScores:qz.map(x=>Math.round(x.correct/x.total*100)+'%'),studyMinutesLast7Days:Math.round(DB.list('quizSessions').filter(x=>(Date.now()-new Date(x.at))<7*864e5).reduce((a,x)=>a+x.durationSec,0)/60)}}
+  if(mods.has('classvault')){const a=DB.list('assignments'),c=Stats.assignmentCounts();o.assignments={...c,overdue:a.filter(x=>x.status!=='completed'&&x.deadline&&daysUntil(x.deadline)<0).length,upcoming:a.filter(x=>x.status!=='completed'&&x.deadline&&daysUntil(x.deadline)>=0).sort((x,y)=>x.deadline.localeCompare(y.deadline)).slice(0,6).map(x=>({title:x.title,deadline:x.deadline,priority:x.priority})),completedThisMonth:a.filter(x=>x.status==='completed'&&x.updatedAt.slice(0,7)===now().slice(0,7)).length,filesStored:DB.list('documents').length}}
+  if(mods.has('codecrate')){const m={};DB.list('snippets').forEach(s=>m[s.language]=(m[s.language]||0)+1);o.coding={snippetsByLanguage:m,projects:DB.list('projects').map(p=>({name:p.name,status:p.status})),codeNotes:DB.list('codeNotes').length}}
+  return o;
+}
+async function buildContext(q,mods,sel){
+  const al=AI.cfg().allow,use=new Set([...mods].filter(m=>al[m])),sources=[],parts=[];
+  const add=async(col,r,explicit)=>{if(sources.length>=10||sources.some(s=>s.id===r.id))return;const ent=REG.entities[col];if(!ent||!al[ent.module])return;
+    let t=recText(col,r,explicit);
+    if(col==='documents'&&explicit){try{const b=await FS.get(r.blobId),x=b&&await extractText(b,r.type);if(x)t+='\nDocument text:\n'+clip(x,6000);else t+='\n(Text could not be extracted from this file type; only its details are available.)'}catch(e){t+='\n(File text could not be read.)'}}
+    sources.push({col,id:r.id,title:String(ent.title(r)||ent.label)});parts.push(`[S${sources.length}] ${ent.label}\n${t}`)};
+  for(const s of sel){const r=DB.get(s.col,s.id);if(r)await add(s.col,r,true)}
+  const toks=norm(q).split(' ').filter(w=>w.length>2&&!STOP.has(w));
+  if(toks.length){const sc=[];for(const [col,ent] of Object.entries(REG.entities)){if(!use.has(ent.module)||col==='gradeRecords'||col==='folders')continue;for(const r of DB.list(col)){const h=norm(ent.fields.filter(f=>f.type!=='ref').map(f=>r[f.key]).join(' ')),n=toks.filter(w=>h.includes(w)).length;if(n)sc.push([n,col,r])}}
+    sc.sort((a,b)=>b[0]-a[0]);for(const [,col,r] of sc.slice(0,6))await add(col,r,false)}
+  const facts=statFacts(use);
+  const system=`You are LUSORIEN AI, a study assistant inside a student's personal productivity app (Philippine Grade 10 STE student).
+Rules:
+- Numbers about grades, study activity, assignments or code usage MUST come from the FACTS block. Never invent or estimate them. If something is missing, say so plainly.
+- Use the RETRIEVED RECORDS for questions about the student's own materials and cite them like [S1]. If they do not contain the answer, say so instead of guessing.
+- Clearly separate what comes from the student's data from your own suggestions (label those "Suggestion:").
+- You cannot edit or overwrite anything. For code, show suggested changes as a code block; the student applies them by hand.
+- Be concise, encouraging and practical. Grade scale is 0–100.
+${AIS.mode==='cards'?'- The student asked for flashcards. After a short intro, output ONE ```json code block containing an array of objects {"front":"...","back":"...","explanation":"..."} and nothing after it. Base cards only on the retrieved records or the student\'s message.\n':''}
+FACTS (computed by the app, authoritative):
+${Object.keys(facts).length?JSON.stringify(facts):'(none — no module in scope)'}
+
+RETRIEVED RECORDS:
+${parts.length?parts.join('\n\n'):'(none)'}`;
+  return{system,sources,facts,use};
+}
+async function* sseLines(res){
+  const rd=res.body.getReader(),dec=new TextDecoder();let buf='';
+  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true}).replace(/\r\n/g,'\n');let i;while((i=buf.indexOf('\n\n'))>=0){const ev=buf.slice(0,i);buf=buf.slice(i+2);const d=ev.split('\n').filter(l=>l.startsWith('data:')).map(l=>l.slice(5).trim()).join('');if(d)yield d}}
+}
+async function callModel({system,messages,onText,signal}){
+  const c=AI.cfg(),key=AI.key(),model=c.model||AI.defModel(c.provider);
+  if(!key)throw new Error('No API key set. Add one under AI settings.');
+  let res;
+  try{
+    if(c.provider==='anthropic')res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:2048,system,messages,stream:true})});
+    else res=await fetch((c.endpoint||'https://api.openai.com/v1').replace(/\/$/,'')+'/chat/completions',{method:'POST',signal,headers:{'content-type':'application/json',authorization:'Bearer '+key},body:JSON.stringify({model,stream:true,messages:[{role:'system',content:system},...messages]})});
+  }catch(e){if(e.name==='AbortError')throw e;throw new Error('Could not reach the AI provider. Check your internet connection. If you opened this page as a local file, some providers block that; try hosting it (e.g. GitHub Pages). ('+e.message+')')}
+  if(!res.ok){let m='';try{const j=await res.json();m=(j.error&&(j.error.message||j.error))||''}catch(e){}throw new Error(`The provider returned ${res.status}${res.status===401?' (the API key was rejected)':res.status===429?' (rate limit or quota reached)':res.status===404?' (model name not found)':''}. ${typeof m==='string'?m:''}`)}
+  let full='';
+  for await(const d of sseLines(res)){
+    if(d==='[DONE]')break;let j;try{j=JSON.parse(d)}catch(e){continue}
+    if(c.provider==='anthropic'){if(j.type==='content_block_delta'&&j.delta&&j.delta.text){full+=j.delta.text;onText(full)}else if(j.type==='error')throw new Error((j.error&&j.error.message)||'The provider reported an error.')}
+    else{const t=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(t){full+=t;onText(full)}}
+  }
+  return full;
+}
+function mdLite(text,sources=[]){
+  const blocks=[];let t=String(text).replace(/```(\w*)\n?([\s\S]*?)(```|$)/g,(_,l,c)=>{blocks.push(codeView(c.replace(/\n$/,''),LANGS.find(x=>x.toLowerCase()===l.toLowerCase())||'Other','40vh'));return `\u0000${blocks.length-1}\u0000`});
+  t=esc(t).replace(/`([^`\n]+)`/g,'<code style="background:var(--surf2);padding:1px 5px;border-radius:5px">$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/^#{1,4}\s*(.+)$/gm,'<b>$1</b>').replace(/^[-*]\s+/gm,'• ').replace(/\[S(\d+)\]/g,(m,n)=>sources[n-1]?`<a href="#" data-src="${n-1}" class="pill vi" style="text-decoration:none">S${n}</a>`:m);
+  return t.replace(/\u0000(\d+)\u0000/g,(_,i)=>`</div>${blocks[i]}<div style="white-space:pre-wrap">`);
+}
+function parseCards(text){const m=text.match(/```json\s*([\s\S]*?)```/i);if(!m)return null;try{const a=JSON.parse(m[1]);return Array.isArray(a)?a.filter(x=>x&&x.front&&x.back).map(x=>({front:String(x.front),back:String(x.back),explanation:x.explanation?String(x.explanation):''})):null}catch(e){return null}}
+const AI_CHIPS={gradelab:[['Analyze my academic performance this term. Which subjects should I prioritize and why?'],['Which subject improved the most, and which dropped?'],['What do I need in the remaining terms to reach a general average of 90?']],recallforge:[['Summarize my selected study material.'],['Explain my most difficult flashcards in simple terms.'],['Generate flashcards from my selected notes.','cards'],['Which topics should I review first?']],classvault:[['What assignments should I do first this week?'],['Summarize my selected document and list the key concepts.'],['What are the requirements of my selected assignment?']],codecrate:[['Explain my selected snippet section by section.'],['Suggest improvements for my selected snippet. Do not rewrite it all.'],['Which programming language do I use most?']]};
+function aiLabel(m){return({gradelab:'GradeLab',recallforge:'RecallForge',classvault:'ClassVault',codecrate:'CodeCrate'})[m]}
+function renderAI(el){
+  const convs=[...DB.list('aiConversations')].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+  if(AIS.cid&&!DB.get('aiConversations',AIS.cid))AIS.cid=null;
+  const al=AI.cfg().allow;if(!AIS.mods)AIS.mods=new Set(Object.keys(al).filter(k=>al[k]));
+  const msgs=AIS.cid?DB.list('aiMessages').filter(m=>m.convId===AIS.cid):[];
+  const hasKey=!!AI.key();
+  el.innerHTML=`<div class="ph"><div><h1>LUSORIEN AI</h1><p>Answers use only the data you allow. Nothing is sent until you press Send.</p></div><div class="sp"></div><button class="btn sm" id="aset">AI settings</button></div>
+  <div class="cols2" style="grid-template-columns:230px 1fr;align-items:start" id="aiwrap">
+   <aside class="card" style="padding:10px"><button class="btn pri sm" id="anew" style="width:100%;margin-bottom:8px">+ New conversation</button>${convs.length?`<div class="list">${convs.map(c=>`<div class="row" style="${c.id===AIS.cid?'background:var(--surf2)':''}"><a href="#" class="t" data-c="${c.id}" style="color:var(--txt);text-decoration:none">${esc(c.title)}</a><button class="btn sm" data-rn="${c.id}" title="Rename">✎</button><button class="btn sm danger" data-dc="${c.id}" title="Delete">✕</button></div>`).join('')}</div>`:'<div class="mut small">No conversations yet.</div>'}</aside>
+   <section>
+    ${hasKey?'':`<div class="simbanner" style="border-color:var(--warn);color:var(--warn);background:rgba(224,162,74,.08)">No API key yet. Open <b>AI settings</b> to add one. The key is stored only in this browser.</div>`}
+    <div class="card" style="margin-bottom:12px"><h3>Context sent with your question</h3><div class="chips">${Object.keys(al).map(m=>`<button class="chip ${al[m]&&AIS.mods.has(m)?'on':''}" data-m="${m}" ${al[m]?'':'disabled style="opacity:.5;cursor:not-allowed" title="AI access to this module is turned off in AI settings"'}>${aiLabel(m)}${al[m]?'':' (off)'}</button>`).join('')}${AIS.recs.map((r,i)=>{const o=DB.get(r.col,r.id);return o?`<span class="chip on">${esc(clip(REG.entities[r.col].title(o),24))} <a href="#" data-rr="${i}" style="color:var(--mut)">✕</a></span>`:''}).join('')}<button class="chip" id="apick">+ Add records</button><button class="chip" id="aprev">Preview what is sent</button></div>
+     <div class="note">Only chosen modules are used. Matching records are retrieved by keyword; documents are only read if you add them explicitly.</div></div>
+    <div id="amsgs">${msgs.map(m=>msgHtml(m)).join('')||(AIS.cid?'':`<div class="empty"><b>Ask anything about your studies</b>Try one of these:<div class="chips" style="justify-content:center;margin-top:10px">${[...AIS.mods].filter(m=>al[m]).flatMap(m=>AI_CHIPS[m]||[]).slice(0,6).map(([q,mode])=>`<button class="chip" data-q="${esc(q)}" data-md="${mode||''}">${esc(q)}</button>`).join('')}</div></div>`)}</div>
+    <div class="card" style="margin-top:12px;padding:10px"><textarea id="ain" rows="2" placeholder="${hasKey?'Ask about your grades, notes, assignments or code…':'Add an API key in AI settings first'}" style="width:100%;background:none;border:0;outline:0;resize:vertical" ${hasKey?'':'disabled'}>${esc(AIS.draft)}</textarea><div class="inl"><span class="mut small" style="flex:1">AI-generated answers can be wrong. Check important facts. ${AIS.mode==='cards'?'<b style="color:var(--lav)">Flashcard mode</b>':''}</span>${AIS.busy?'<button class="btn" id="astop">Stop</button>':''}<button class="btn" id="aclr" ${AIS.cid?'':'disabled'}>Clear chat</button><button class="btn pri" id="asend" ${hasKey&&!AIS.busy?'':'disabled'}>Send</button></div></div>
+   </section></div>`;
+  bindAI(el);
+  const box=$('#amsgs',el);box.lastElementChild&&box.lastElementChild.scrollIntoView({block:'nearest'});
+}
+function msgHtml(m){
+  const src=m.sources||[],isA=m.role==='assistant';
+  const cards=isA&&!m.error?parseCards(m.text):null;
+  return `<div class="card" style="margin-bottom:10px;${isA?'border-color:rgba(123,91,216,.35)':''}" data-mid="${m.id}"><h3>${isA?'LUSORIEN AI <span class="pill vi">AI-generated</span>':'You'}</h3><div style="white-space:pre-wrap;line-height:1.55" class="mt">${m.error?`<span class="err">${esc(m.text)}</span>`:mdLite(m.text,src)}</div>
+   ${isA&&src.length?`<div class="note">Based on your records: ${src.map((s,i)=>`<a href="#" data-src="${i}" class="pill vi" style="text-decoration:none" title="Open original">S${i+1} · ${esc(clip(s.title,28))}</a>`).join(' ')}</div>`:''}
+   ${cards&&cards.length?`<div class="inl" style="margin-top:8px"><select class="btn" data-cs>${DB.list('studySets').map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join('')||'<option value="">(create a study set first)</option>'}</select><button class="btn pri sm" data-addcards="${m.id}">Review &amp; add ${cards.length} cards…</button></div>`:''}</div>`;
+}
+function bindAI(el){
+  const ain=$('#ain',el);
+  $('#aset',el).onclick=aiSettings;
+  $('#anew',el).onclick=()=>{AIS.cid=null;AIS.draft='';AIS.mode='';renderAI(el)};
+  el.querySelectorAll('[data-c]').forEach(a=>a.onclick=e=>{e.preventDefault();AIS.cid=a.dataset.c;renderAI(el)});
+  el.querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>{const c=DB.get('aiConversations',b.dataset.rn);modal(`<h2>Rename conversation</h2><div class="f"><input id="rnv" value="${esc(c.title)}"></div><div class="acts"><button class="btn" data-x>Cancel</button><button class="btn pri" data-ok>Save</button></div>`,(m,cl)=>{$('[data-x]',m).onclick=cl;$('#rnv',m).focus();const ok=()=>{const v=$('#rnv',m).value.trim();if(v){DB.update('aiConversations',c.id,{title:v})}cl()};$('[data-ok]',m).onclick=ok;$('#rnv',m).onkeydown=e=>e.key==='Enter'&&ok()})});
+  el.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>confirmBox('Delete this conversation and its messages?',()=>{const id=b.dataset.dc;DB.d.aiMessages=DB.d.aiMessages.filter(m=>m.convId!==id);DB.remove('aiConversations',id);if(AIS.cid===id)AIS.cid=null}));
+  $('#aclr',el).onclick=()=>confirmBox('Delete all messages in this conversation? The conversation itself stays.',()=>{DB.d.aiMessages=DB.d.aiMessages.filter(m=>m.convId!==AIS.cid);DB.save();DB.emit()},'Clear');
+  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;AIS.mods.has(m)?AIS.mods.delete(m):AIS.mods.add(m);AIS.draft=ain.value;renderAI(el)});
+  el.querySelectorAll('[data-rr]').forEach(a=>a.onclick=e=>{e.preventDefault();AIS.recs.splice(+a.dataset.rr,1);AIS.draft=ain.value;renderAI(el)});
+  el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{AIS.draft=b.dataset.q;AIS.mode=b.dataset.md||'';renderAI(el);$('#ain',el).focus()});
+  el.querySelectorAll('[data-src]').forEach(a=>a.onclick=e=>{e.preventDefault();const mid=a.closest('[data-mid]');const m=mid&&DB.get('aiMessages',mid.dataset.mid);const s=m&&(m.sources||[])[+a.dataset.src];if(s)openRecord(s.col,s.id)});
+  el.querySelectorAll('[data-addcards]').forEach(b=>b.onclick=()=>{const m=DB.get('aiMessages',b.dataset.addcards),setId=b.closest('.card').querySelector('[data-cs]').value,cards=parseCards(m.text)||[];if(!setId)return toast('Create a study set first');
+    modal(`<h2>Add ${cards.length} AI-generated cards to “${esc(setName(setId))}”?</h2><div style="max-height:50vh;overflow:auto">${cards.map(c=>`<div class="row" style="align-items:flex-start;border-bottom:1px solid var(--line);border-radius:0"><div class="t" style="white-space:normal"><b>${esc(c.front)}</b><div class="mut small">${esc(c.back)}</div></div></div>`).join('')}</div><div class="note">These are AI-generated. Check them for mistakes before studying.</div><div class="acts"><button class="btn" data-x>Cancel</button><button class="btn pri" data-ok>Add cards</button></div>`,(mm,cl)=>{$('[data-x]',mm).onclick=cl;$('[data-ok]',mm).onclick=()=>{cards.forEach(c=>DB.add('flashcards',{...REG.entities.flashcards.defaults,setId,front:c.front,back:c.back,explanation:c.explanation}));cl();toast(cards.length+' cards added')}})});
+  $('#apick',el).onclick=()=>{AIS.draft=ain.value;pickRecords(el)};
+  $('#aprev',el).onclick=async()=>{const q=ain.value||'(your question)',c=await buildContext(q,AIS.mods,AIS.recs);modal(`<h2>Exactly what will be sent</h2><p class="mut small">This is the system context for your next question, plus your message and recent chat history. Your name, school and everything not listed here stay on your device.</p><pre style="white-space:pre-wrap;max-height:55vh;overflow:auto;background:var(--bg);padding:12px;border-radius:10px;font-size:12px">${esc(c.system)}</pre><div class="acts"><button class="btn pri" data-x>Close</button></div>`,(m,cl)=>{$('[data-x]',m).onclick=cl})};
+  const send=()=>sendAI(el);
+  $('#asend',el).onclick=send;ain.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send()}};
+  const st=$('#astop',el);if(st)st.onclick=()=>AIS.abort&&AIS.abort.abort();
+  ain.oninput=()=>AIS.draft=ain.value;
+}
+function pickRecords(el){
+  const cols=['subjects','studySets','flashcards','assignments','documents','projects','snippets','codeNotes'].filter(c=>REG.entities[c]&&AI.cfg().allow[REG.entities[c].module]);
+  modal(`<h2>Add records to the context</h2><input id="pk" class="gin" style="width:100%;text-align:left;margin-bottom:8px" placeholder="Search…"><div id="pkl" style="max-height:48vh;overflow:auto"></div><div class="acts"><button class="btn pri" data-x>Done</button></div>`,(m,cl)=>{
+    $('[data-x]',m).onclick=()=>{cl();renderAI(el)};
+    const draw=()=>{const q=norm($('#pk',m).value);let n=0;$('#pkl',m).innerHTML=cols.flatMap(c=>DB.list(c).map(r=>({c,r,t:String(REG.entities[c].title(r)||'')}))).filter(x=>!q||norm(x.t).includes(q)).slice(0,60).map(x=>`<label class="row" style="cursor:pointer"><input type="checkbox" style="width:auto" data-c="${x.c}" data-i="${x.r.id}" ${AIS.recs.some(s=>s.id===x.r.id)?'checked':''}><span class="t">${esc(clip(x.t,60))}</span><span class="pill">${esc(REG.entities[x.c].label)}</span></label>`).join('')||empty('Nothing found','Only modules with AI access turned on are listed.');
+      $('#pkl',m).querySelectorAll('input').forEach(i=>i.onchange=()=>{if(i.checked){if(AIS.recs.length>=8){i.checked=false;return toast('Up to 8 records per question')}AIS.recs.push({col:i.dataset.c,id:i.dataset.i})}else AIS.recs=AIS.recs.filter(s=>s.id!==i.dataset.i)})};
+    $('#pk',m).oninput=draw;draw();$('#pk',m).focus()});
+}
+async function sendAI(el){
+  const ain=$('#ain',el),q=ain.value.trim();if(!q||AIS.busy)return;
+  AIS.draft='';AIS.busy=true;
+  let conv=AIS.cid&&DB.get('aiConversations',AIS.cid);
+  if(!conv){conv=DB.add('aiConversations',{title:clip(q,40),mods:[...AIS.mods]},true);AIS.cid=conv.id}
+  DB.add('aiMessages',{convId:conv.id,role:'user',text:q,at:now()},true);
+  const hist=DB.list('aiMessages').filter(m=>m.convId===conv.id&&!m.error).slice(-13,-1).map(m=>({role:m.role,content:m.text}));
+  renderAI(el);
+  const box=$('#amsgs',el),tmp=document.createElement('div');tmp.className='card';tmp.style.cssText='margin-bottom:10px;border-color:rgba(123,91,216,.35)';tmp.innerHTML='<h3>LUSORIEN AI <span class="pill vi">AI-generated</span></h3><div class="mt mut">Thinking…</div>';box.append(tmp);tmp.scrollIntoView({block:'nearest'});
+  AIS.abort=new AbortController();let ctx,text='';
+  try{
+    ctx=await buildContext(q,AIS.mods,AIS.recs);
+    text=await callModel({system:ctx.system,messages:[...hist,{role:'user',content:q}],signal:AIS.abort.signal,onText:t=>{text=t;$('.mt',tmp).className='mt';$('.mt',tmp).style.whiteSpace='pre-wrap';$('.mt',tmp).innerHTML=mdLite(t,ctx.sources)}});
+    DB.add('aiMessages',{convId:conv.id,role:'assistant',text:text||'(The model returned an empty reply.)',sources:ctx.sources,at:now()},true);
+  }catch(e){
+    if(e.name==='AbortError'){if(text)DB.add('aiMessages',{convId:conv.id,role:'assistant',text:text+'\n\n(stopped)',sources:ctx?ctx.sources:[],at:now()},true)}
+    else DB.add('aiMessages',{convId:conv.id,role:'assistant',text:e.message||'Something went wrong.',error:true,at:now()},true);
+  }
+  AIS.busy=false;AIS.abort=null;AIS.mode='';DB.update('aiConversations',conv.id,{});
+}
+function aiSettings(){
+  const c=AI.cfg();
+  modal(`<h2>AI settings</h2><form><div class="f"><label>Provider</label><select id="ap"><option value="anthropic" ${c.provider==='anthropic'?'selected':''}>Anthropic (Claude)</option><option value="openai" ${c.provider==='openai'?'selected':''}>OpenAI-compatible</option></select></div>
+   <div class="f"><label>Model</label><input id="am" value="${esc(c.model)}" placeholder="${esc(AI.defModel(c.provider))}"></div>
+   <div class="f" id="aeb" style="${c.provider==='openai'?'':'display:none'}"><label>API base URL (optional)</label><input id="ae" value="${esc(c.endpoint)}" placeholder="https://api.openai.com/v1"></div>
+   <div class="f"><label>API key</label><input id="ak" type="password" value="${AI.key()?'••••••••••••':''}" placeholder="Paste your key" autocomplete="off"></div>
+   <div class="note" style="margin:-6px 0 12px">The key is saved only in this browser's storage and sent only to the provider. It is not in your backups and not in this page's code, so it is safe to publish the page on GitHub. Anyone using this browser profile can use the key, so don't save it on a shared computer.</div>
+   <h3 style="margin-top:6px">Which modules may the AI read?</h3>${Object.keys(c.allow).map(m=>`<label class="row" style="cursor:pointer"><input type="checkbox" class="aal" data-m="${m}" ${c.allow[m]?'checked':''} style="width:auto"><span class="t">${aiLabel(m)}</span></label>`).join('')}
+   <div class="acts"><button type="button" class="btn danger" id="akc">Remove key</button><button type="button" class="btn" data-x>Cancel</button><button class="btn pri">Save</button></div></form>`,(m,close)=>{
+    $('[data-x]',m).onclick=close;$('#ap',m).onchange=e=>{$('#aeb',m).style.display=e.target.value==='openai'?'':'none';$('#am',m).placeholder=AI.defModel(e.target.value)};
+    $('#akc',m).onclick=()=>{AI.setKey('');close();toast('API key removed');render()};
+    m.querySelector('form').onsubmit=e=>{e.preventDefault();const allow={};m.querySelectorAll('.aal').forEach(i=>allow[i.dataset.m]=i.checked);const k=$('#ak',m).value.trim();if(k&&!k.startsWith('•'))AI.setKey(k);
+      AI.saveCfg({provider:$('#ap',m).value,model:$('#am',m).value.trim(),endpoint:$('#ae',m).value.trim(),allow});AIS.mods=null;close();toast('AI settings saved');DB.emit()};
+  });
+}
+/* floating assistant button */
+function aiFab(){
+  let b=$('#aifab');if(!b){b=document.createElement('button');b.id='aifab';b.title='Ask LUSORIEN AI';b.setAttribute('aria-label','Ask LUSORIEN AI');b.innerHTML=ico('ai');document.body.append(b);
+    b.onclick=()=>{const p=curPath(),m=REG.modules.find(x=>x.path===p);AIS.cid=null;AIS.draft='';if(m&&m.id!=='core')AIS.mods=new Set([m.id]);else AIS.mods=null;go('/ai')}}
+  b.style.display=curPath()==='/ai'?'none':'grid';
+}
+
+
+
+REG.mod('recallforge').render=renderRecall;REG.mod('classvault').render=renderVault;REG.mod('codecrate').render=renderCrate;
+/* ---------- boot ---------- */
+DB.load();setTerms();applyTheme();
+DB.on(rerender);
+window.addEventListener('hashchange',render);
+Notify.scan();
+render();
+</script>
+</body>
+</html>
